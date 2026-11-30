@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,26 +31,70 @@ import com.nimain.antproject.core.designsystem.components.button.AntButton
 import com.nimain.antproject.core.designsystem.components.button.AntButtonVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 
-@Composable
-fun TaskActionsSheet(
+/**
+ * @param id Стабильный уникальный идентификатор пункта в меню. По нему восстанавливается экран подтверждения.
+ */
+internal data class SheetAction(
+    val id: String,
+    val label: String,
+    val destructive: Boolean = false,
+    val confirmation: SheetActionConfirmation? = null,
+    val onClick: () -> Unit,
+)
+
+internal data class SheetActionConfirmation(
+    val title: String,
+    val message: String,
+)
+
+internal fun taskActions(
     title: String,
-    onDelete: () -> Unit,
+    onDeleteConfirm: () -> Unit,
+): List<SheetAction> =
+    listOf(
+        SheetAction(
+            id = "delete-task",
+            label = "Удалить",
+            destructive = true,
+            confirmation =
+                SheetActionConfirmation(
+                    title = "Удалить задачу?",
+                    message = "«$title» будет удалена без возможности восстановления.",
+                ),
+            onClick = onDeleteConfirm,
+        ),
+    )
+
+@Composable
+internal fun TaskActionsSheet(
+    title: String,
+    actions: List<SheetAction>,
     onDismiss: () -> Unit,
 ) {
-    var state by rememberSaveable { mutableStateOf(TaskActionSheetContent.Menu) }
-    var deleteConfirmed by remember { mutableStateOf(false) }
+    var confirmingActionId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // Действие может открыть другой sheet. Сначала закрываем текущее меню.
+    var actionAfterDismiss by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     AntBottomSheet(
         onDismissRequest = {
-            val confirmed = deleteConfirmed
-            deleteConfirmed = false
+            val action = actionAfterDismiss
+            // Сбрасываем callback до вызова, чтобы повторное закрытие не запустило его снова.
+            actionAfterDismiss = null
             onDismiss()
-            if (confirmed) onDelete()
+            action?.invoke()
         },
     ) { dismiss ->
+        fun dismissWithAction(action: SheetAction) {
+            if (actionAfterDismiss == null) {
+                actionAfterDismiss = action.onClick
+                dismiss()
+            }
+        }
+
         AnimatedContent(
             modifier = Modifier.padding(bottom = 20.dp),
-            targetState = state,
+            targetState = confirmingActionId,
             transitionSpec = {
                 (
                     fadeIn(animationSpec = tween(180)) togetherWith
@@ -59,39 +104,39 @@ fun TaskActionsSheet(
                         tween(durationMillis = 280, easing = FastOutSlowInEasing)
                     }
             },
-        ) { contentType ->
-            when (contentType) {
-                TaskActionSheetContent.Menu ->
-                    Menu(
-                        title = title,
-                        onDeleteClick = { state = TaskActionSheetContent.ConfirmDelete },
-                    )
-
-                TaskActionSheetContent.ConfirmDelete ->
-                    ConfirmDeleteContent(
-                        title = title,
-                        onCancel = dismiss,
-                        onConfirm = {
-                            if (!deleteConfirmed) {
-                                deleteConfirmed = true
-                                dismiss()
-                            }
-                        },
-                    )
+        ) { actionId ->
+            val action = actions.firstOrNull { it.id == actionId }
+            val confirmation = action?.confirmation
+            if (action != null && confirmation != null) {
+                ConfirmationContent(
+                    confirmation = confirmation,
+                    confirmLabel = action.label,
+                    destructive = action.destructive,
+                    onConfirm = { dismissWithAction(action) },
+                    onCancel = dismiss,
+                )
+            } else {
+                Menu(
+                    title = title,
+                    actions = actions,
+                    onActionClick = { selected ->
+                        if (selected.confirmation == null) {
+                            dismissWithAction(selected)
+                        } else if (actionAfterDismiss == null) {
+                            confirmingActionId = selected.id
+                        }
+                    },
+                )
             }
         }
     }
 }
 
-private enum class TaskActionSheetContent {
-    Menu,
-    ConfirmDelete,
-}
-
 @Composable
 private fun Menu(
     title: String,
-    onDeleteClick: () -> Unit,
+    actions: List<SheetAction>,
+    onActionClick: (SheetAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -100,17 +145,23 @@ private fun Menu(
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal, vertical = 12.dp),
         )
-        AntSheetItem(
-            text = "Удалить",
-            destructive = true,
-            onClick = onDeleteClick,
-        )
+        actions.forEach { action ->
+            key(action.id) {
+                AntSheetItem(
+                    text = action.label,
+                    destructive = action.destructive,
+                    onClick = { onActionClick(action) },
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ConfirmDeleteContent(
-    title: String,
+private fun ConfirmationContent(
+    confirmation: SheetActionConfirmation,
+    confirmLabel: String,
+    destructive: Boolean,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -125,25 +176,22 @@ private fun ConfirmDeleteContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "Удалить задачу?",
+            text = confirmation.title,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-
         Text(
-            text = "«$title» будет удалена без возможности восстановления.",
+            text = confirmation.message,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-
         AntButton(
-            text = "Удалить",
+            text = confirmLabel,
             onClick = onConfirm,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            variant = AntButtonVariant.Destructive,
+            variant = if (destructive) AntButtonVariant.Destructive else AntButtonVariant.Primary,
         )
-
         AntButton(
             text = "Отменить",
             onClick = onCancel,
