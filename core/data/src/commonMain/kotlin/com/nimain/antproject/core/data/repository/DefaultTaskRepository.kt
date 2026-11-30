@@ -196,16 +196,14 @@ internal class DefaultTaskRepository(
         }
     }
 
-    override fun setSubtaskDone(
+    override fun toggleSubtaskCompletion(
         id: TaskId,
         subtaskId: SubtaskId,
-        isDone: Boolean,
     ) {
         write {
-            subtaskDao.setDone(
+            subtaskDao.toggleCompletion(
                 taskId = id.toUuid(),
                 id = subtaskId.toUuid(),
-                isDone = isDone,
                 now = now(),
             )
         }

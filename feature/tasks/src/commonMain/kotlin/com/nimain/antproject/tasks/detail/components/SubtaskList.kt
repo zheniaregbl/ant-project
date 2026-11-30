@@ -59,6 +59,7 @@ internal fun SubtaskList(
                         title = it.title,
                         isDone = it.isDone,
                     ),
+                enabled = canEdit,
                 onClick = {},
                 onLongClick = { onLongClickSubtask(it.id) },
                 onCheckedChange = { onSubtaskCheckedChanged(it.id) },

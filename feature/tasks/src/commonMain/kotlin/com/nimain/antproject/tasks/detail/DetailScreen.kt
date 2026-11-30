@@ -263,7 +263,7 @@ private fun Editor(
                 subtasks = state.taskDetail.subtasks,
                 onAddSubtask = { subtaskTitleMode = SubtaskTitleMode.Add },
                 onLongClickSubtask = { menuSubtaskId = it },
-                onSubtaskCheckedChanged = { subtaskId -> onAction(DetailAction.SubtaskChecked(subtaskId)) },
+                onSubtaskCheckedChanged = { subtaskId -> onAction(DetailAction.SubtaskToggled(subtaskId)) },
             )
         }
         item {
@@ -287,6 +287,7 @@ private fun Editor(
             actions =
                 subtaskActions(
                     title = menuSubtask.title,
+                    canEdit = !menuSubtask.isDone,
                     onRename = {
                         subtaskTitleMode = SubtaskTitleMode.Rename(menuSubtask.id)
                     },

@@ -14,7 +14,7 @@ import kotlin.uuid.Uuid
  * только по родительской задаче. Поэтому каждое изменение подзадачи в одной транзакции
  * помечает задачу через [markTaskDirty].
  *
- * Снаружи вызываются только транзакционные методы: [insert], [deleteById], [rename], [setDone].
+ * Для изменений из репозитория используются [insert], [deleteById], [rename] и [toggleCompletion].
  * Методы с суффиксом `Raw` меняют только подзадачу и не помечают задачу — вызывать их
  * напрямую нельзя, они открыты лишь потому, что Room должен их сгенерировать.
  */
@@ -41,18 +41,15 @@ interface SubtaskDao {
         title: String,
     ): Int
 
-    /** Только для [setDone]. Меняет отметку подзадачи без пометки задачи. */
+    /** Только для [toggleCompletion]. Инвертирует текущее значение `is_done` в базе. */
     @Query(
         """
     UPDATE subtask
-    SET is_done = :isDone
+    SET is_done = NOT is_done
     WHERE id = :id
         """,
     )
-    suspend fun setDoneRaw(
-        id: Uuid,
-        isDone: Boolean,
-    ): Int
+    suspend fun toggleRawCompletion(id: Uuid)
 
     /**
      * Помечает задачу [taskId] изменённой: проставляет `updated_at` и `is_dirty = 1`.
@@ -112,18 +109,17 @@ interface SubtaskDao {
     }
 
     /**
-     * Отмечает подзадачу [id] выполненной или снимает отметку и помечает задачу [taskId].
-     *
-     * Идемпотентен: повторный вызов с тем же [isDone] ничего не меняет в подзадаче.
+     * Переключает отметку подзадачи [id] и помечает задачу [taskId] в той же транзакции.
+     * И установка, и снятие отметки обновляют `updated_at` и выставляют `is_dirty = 1`.
+     * Вызывающий передаёт ID родительской задачи. Если подзадачи уже нет, задача всё равно помечается.
      */
     @Transaction
-    suspend fun setDone(
+    suspend fun toggleCompletion(
         taskId: Uuid,
         id: Uuid,
-        isDone: Boolean,
         now: Long,
     ) {
-        setDoneRaw(id, isDone)
+        toggleRawCompletion(id)
         markTaskDirty(taskId, now)
     }
 }

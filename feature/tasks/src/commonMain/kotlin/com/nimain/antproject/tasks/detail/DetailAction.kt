@@ -28,7 +28,7 @@ internal sealed interface DetailAction {
         val title: String,
     ) : DetailAction
 
-    data class SubtaskChecked(
+    data class SubtaskToggled(
         val subtaskId: SubtaskId,
     ) : DetailAction
 

@@ -121,8 +121,8 @@ internal class DetailViewModel(
             is DetailAction.SubtaskCreated ->
                 taskRepository.addSubtask(taskId, action.title)
 
-            is DetailAction.SubtaskChecked ->
-                taskRepository.setSubtaskDone(taskId, action.subtaskId, true)
+            is DetailAction.SubtaskToggled ->
+                taskRepository.toggleSubtaskCompletion(taskId, action.subtaskId)
 
             is DetailAction.SubtaskRenamed ->
                 taskRepository.renameSubtask(taskId, action.subtaskId, action.newTitle)
