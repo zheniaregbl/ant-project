@@ -4,6 +4,7 @@ import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowDue
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowDueStatus
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowModel
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowPriority
+import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowSubtasks
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
@@ -31,7 +32,15 @@ internal fun TaskListItem.toRowModel(
                 Priority.High -> TaskRowPriority.High
             },
         tags = emptyList(),
-        subtasks = null,
+        subtasks =
+            if (totalSubtasks == 0) {
+                null
+            } else {
+                TaskRowSubtasks(
+                    done = doneSubtasks,
+                    total = totalSubtasks,
+                )
+            },
     )
 
 private fun TaskListItem.toRowDue(today: LocalDate): TaskRowDue? {
