@@ -49,6 +49,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
+import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.inbox.mapper.toRowModel
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -117,9 +118,10 @@ internal fun InboxContent(
     if (menuTask != null) {
         TaskActionsSheet(
             title = menuTask.title,
-            onDelete = {
-                onAction(InboxAction.DeleteTaskConfirmed(menuTask.id))
-            },
+            actions =
+                taskActions(menuTask.title) {
+                    onAction(InboxAction.DeleteTaskConfirmed(menuTask.id))
+                },
             onDismiss = { menuTaskId = null },
         )
     }
