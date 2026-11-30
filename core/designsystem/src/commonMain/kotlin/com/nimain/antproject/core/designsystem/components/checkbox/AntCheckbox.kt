@@ -29,12 +29,14 @@ fun AntCheckbox(
     size: AntCheckboxSize,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Column(
         modifier =
             modifier
                 .fillMaxHeight()
                 .clickable(
+                    enabled = enabled,
                     onClick = onClick,
                     indication = null,
                     interactionSource = null,

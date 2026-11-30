@@ -38,6 +38,7 @@ fun TaskRow(
     onLongClick: () -> Unit,
     onCheckedChange: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier =
@@ -45,6 +46,7 @@ fun TaskRow(
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
                 .combinedClickable(
+                    enabled = enabled,
                     onClick = onClick,
                     onLongClick = onLongClick,
                 ),
@@ -54,6 +56,7 @@ fun TaskRow(
             color = model.priority.color(),
             size = AntCheckboxSize.Small,
             onClick = onCheckedChange,
+            enabled = enabled,
         )
         Column(modifier = Modifier.weight(1f)) {
             Column(
