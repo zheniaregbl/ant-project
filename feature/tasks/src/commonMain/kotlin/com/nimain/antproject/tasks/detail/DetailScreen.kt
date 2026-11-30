@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,14 +44,20 @@ import com.nimain.antproject.core.designsystem.components.textfield.AntTextField
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextFieldVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.tasks.model.Priority
+import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
 import com.nimain.antproject.tasks.components.duepick.DuePickSheet
+import com.nimain.antproject.tasks.components.subtaskActions
+import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.detail.components.DueDatePickerDialog
 import com.nimain.antproject.tasks.detail.components.DueRow
 import com.nimain.antproject.tasks.detail.components.PrioritySelector
+import com.nimain.antproject.tasks.detail.components.SubtaskList
+import com.nimain.antproject.tasks.detail.components.SubtaskTitleMode
+import com.nimain.antproject.tasks.detail.components.SubtaskTitleSheet
 import com.nimain.antproject.tasks.detail.components.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -94,14 +101,12 @@ internal fun DetailContent(
     var showTaskMenu by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(modifier = modifier) { padding ->
-        val top = padding.calculateTopPadding()
-
         Column(modifier = Modifier.fillMaxSize()) {
             TopButtonsRow(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(top = top)
+                        .padding(top = padding.calculateTopPadding())
                         .padding(horizontal = AntTheme.spacing.screenHorizontal),
                 canEdit = canEdit,
                 onMenuClick = { showTaskMenu = true },
@@ -144,10 +149,11 @@ internal fun DetailContent(
     if (showTaskMenu && canEdit) {
         TaskActionsSheet(
             title = task.title,
-            onDelete = {
-                onAction(DetailAction.DeleteTaskConfirmed)
-                onBack()
-            },
+            actions =
+                taskActions(task.title) {
+                    onAction(DetailAction.DeleteTaskConfirmed)
+                    onBack()
+                },
             onDismiss = { showTaskMenu = false },
         )
     }
@@ -165,6 +171,11 @@ private fun Editor(
     modifier: Modifier = Modifier,
 ) {
     var duePicker by rememberSaveable { mutableStateOf(DuePicker.Closed) }
+    var subtaskTitleMode by remember {
+        mutableStateOf<SubtaskTitleMode>(SubtaskTitleMode.Closed)
+    }
+
+    var menuSubtaskId by remember { mutableStateOf<SubtaskId?>(null) }
 
     LaunchedEffect(canEdit) {
         if (!canEdit) {
@@ -243,6 +254,19 @@ private fun Editor(
             }
         }
         item {
+            SubtaskList(
+                modifier =
+                    Modifier
+                        .padding(horizontal = AntTheme.spacing.screenHorizontal)
+                        .padding(top = 22.dp),
+                canEdit = canEdit,
+                subtasks = state.taskDetail.subtasks,
+                onAddSubtask = { subtaskTitleMode = SubtaskTitleMode.Add },
+                onLongClickSubtask = { menuSubtaskId = it },
+                onSubtaskCheckedChanged = { subtaskId -> onAction(DetailAction.SubtaskChecked(subtaskId)) },
+            )
+        }
+        item {
             PrioritySelector(
                 modifier =
                     Modifier
@@ -252,6 +276,53 @@ private fun Editor(
                 canEdit = canEdit,
                 onSelect = { onAction(DetailAction.PriorityChanged(it)) },
             )
+        }
+    }
+
+    val menuSubtask = state.taskDetail.subtasks.firstOrNull { it.id == menuSubtaskId }
+
+    if (canEdit && menuSubtask != null) {
+        TaskActionsSheet(
+            title = menuSubtask.title,
+            actions =
+                subtaskActions(
+                    title = menuSubtask.title,
+                    onRename = {
+                        subtaskTitleMode = SubtaskTitleMode.Rename(menuSubtask.id)
+                    },
+                    onDeleteConfirm = {
+                        onAction(DetailAction.SubtaskDeleted(menuSubtask.id))
+                    },
+                ),
+            onDismiss = { menuSubtaskId = null },
+        )
+    }
+
+    if (canEdit) {
+        when (val mode = subtaskTitleMode) {
+            SubtaskTitleMode.Closed -> Unit
+
+            SubtaskTitleMode.Add ->
+                SubtaskTitleSheet(
+                    header = "Новая подзадача",
+                    initialTitle = "",
+                    submitLabel = "Добавить",
+                    onSubmit = { onAction(DetailAction.SubtaskCreated(it)) },
+                    onDismiss = { subtaskTitleMode = SubtaskTitleMode.Closed },
+                )
+
+            is SubtaskTitleMode.Rename -> {
+                val subtask = state.taskDetail.subtasks.firstOrNull { it.id == mode.id }
+                if (subtask != null) {
+                    SubtaskTitleSheet(
+                        header = "Переименовать подзадачу",
+                        initialTitle = subtask.title,
+                        submitLabel = "Сохранить",
+                        onSubmit = { onAction(DetailAction.SubtaskRenamed(subtask.id, it)) },
+                        onDismiss = { subtaskTitleMode = SubtaskTitleMode.Closed },
+                    )
+                }
+            }
         }
     }
 
