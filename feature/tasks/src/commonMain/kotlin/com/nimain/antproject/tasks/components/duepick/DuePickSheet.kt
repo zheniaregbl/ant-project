@@ -2,6 +2,8 @@ package com.nimain.antproject.tasks.components.duepick
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -23,9 +25,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +53,7 @@ import dev.darkokoa.datetimewheelpicker.core.WheelPickerDefaults
 import dev.darkokoa.datetimewheelpicker.core.WheelRows
 import dev.darkokoa.datetimewheelpicker.core.format.TimeFormat
 import dev.darkokoa.datetimewheelpicker.core.format.timeFormatter
+import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -58,6 +63,9 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+
+private const val CALENDAR_SELECTION_FEEDBACK_MILLIS = 140L
 
 @Composable
 fun DuePickSheet(
@@ -66,24 +74,65 @@ fun DuePickSheet(
     onDismiss: () -> Unit,
     onChangeDate: (LocalDate?) -> Unit,
     onChangeTime: (LocalTime?) -> Unit,
-    onShowDatePicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
+    var pickedDate by remember { mutableStateOf<LocalDate?>(null) }
+
+    LaunchedEffect(showCalendar, pickedDate) {
+        if (showCalendar && pickedDate != null) {
+            delay(CALENDAR_SELECTION_FEEDBACK_MILLIS.milliseconds)
+            showCalendar = false
+        }
+    }
+
     AntBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
     ) {
-        DuePickSheetContent(
+        AnimatedContent(
+            targetState = showCalendar,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = AntTheme.spacing.screenHorizontal),
-            dueDate = dueDate,
-            dueTime = dueTime,
-            onChangeDate = onChangeDate,
-            onTimeChange = onChangeTime,
-            onShowDatePicker = onShowDatePicker,
-        )
+                    .padding(horizontal = AntTheme.spacing.screenHorizontal)
+                    .padding(bottom = 20.dp),
+            transitionSpec = {
+                (
+                    fadeIn(animationSpec = tween(180)) togetherWith
+                        fadeOut(animationSpec = tween(120))
+                ) using
+                    SizeTransform(clip = true) { _, _ ->
+                        tween(durationMillis = 280, easing = FastOutSlowInEasing)
+                    }
+            },
+        ) { calendarVisible ->
+            if (calendarVisible) {
+                DueDateCalendar(
+                    modifier = Modifier.fillMaxWidth(),
+                    dueDate = pickedDate ?: dueDate,
+                    onBack = { showCalendar = false },
+                    onDatePicked = { date ->
+                        if (showCalendar && pickedDate == null) {
+                            pickedDate = date
+                            onChangeDate(date)
+                        }
+                    },
+                )
+            } else {
+                DuePickSheetContent(
+                    modifier = Modifier.fillMaxWidth(),
+                    dueDate = dueDate,
+                    dueTime = dueTime,
+                    onChangeDate = onChangeDate,
+                    onTimeChange = onChangeTime,
+                    onShowDatePicker = {
+                        pickedDate = null
+                        showCalendar = true
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -106,7 +155,7 @@ private fun DuePickSheetContent(
         )
 
     Column(
-        modifier = modifier.padding(bottom = 20.dp),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -429,7 +478,8 @@ private fun DuePickSheetContentCatalog() {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = AntTheme.spacing.screenHorizontal),
+                    .padding(horizontal = AntTheme.spacing.screenHorizontal)
+                    .padding(bottom = 20.dp),
         )
     }
 }

@@ -52,7 +52,6 @@ import com.nimain.antproject.tasks.components.TaskActionsSheet
 import com.nimain.antproject.tasks.components.duepick.DuePickSheet
 import com.nimain.antproject.tasks.components.subtaskActions
 import com.nimain.antproject.tasks.components.taskActions
-import com.nimain.antproject.tasks.detail.components.DueDatePickerDialog
 import com.nimain.antproject.tasks.detail.components.DueRow
 import com.nimain.antproject.tasks.detail.components.PrioritySelector
 import com.nimain.antproject.tasks.detail.components.SubtaskList
@@ -170,7 +169,7 @@ private fun Editor(
     onAction: (DetailAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var duePicker by rememberSaveable { mutableStateOf(DuePicker.Closed) }
+    var showDuePicker by rememberSaveable { mutableStateOf(false) }
     var subtaskTitleMode by remember {
         mutableStateOf<SubtaskTitleMode>(SubtaskTitleMode.Closed)
     }
@@ -179,7 +178,7 @@ private fun Editor(
 
     LaunchedEffect(canEdit) {
         if (!canEdit) {
-            duePicker = DuePicker.Closed
+            showDuePicker = false
         }
     }
 
@@ -235,7 +234,7 @@ private fun Editor(
                         dueDate = state.taskDetail.dueDate,
                         dueTime = state.taskDetail.dueTime,
                         canEdit = canEdit,
-                        onClick = { duePicker = DuePicker.Sheet },
+                        onClick = { showDuePicker = true },
                     )
                 }
                 AntTextField(
@@ -327,33 +326,15 @@ private fun Editor(
         }
     }
 
-    when (duePicker) {
-        DuePicker.Closed -> Unit
-        DuePicker.Sheet ->
-            DuePickSheet(
-                dueDate = state.taskDetail.dueDate,
-                dueTime = state.taskDetail.dueTime,
-                onDismiss = { duePicker = DuePicker.Closed },
-                onChangeDate = { onAction(DetailAction.DueDateChanged(it)) },
-                onChangeTime = { onAction(DetailAction.DueTimeChanged(it)) },
-                onShowDatePicker = { duePicker = DuePicker.Calendar },
-            )
-        DuePicker.Calendar ->
-            DueDatePickerDialog(
-                dueDate = state.taskDetail.dueDate,
-                onDismiss = { duePicker = DuePicker.Sheet },
-                onDatePicked = {
-                    onAction(DetailAction.DueDateChanged(it))
-                    duePicker = DuePicker.Sheet
-                },
-            )
+    if (showDuePicker && canEdit) {
+        DuePickSheet(
+            dueDate = state.taskDetail.dueDate,
+            dueTime = state.taskDetail.dueTime,
+            onDismiss = { showDuePicker = false },
+            onChangeDate = { onAction(DetailAction.DueDateChanged(it)) },
+            onChangeTime = { onAction(DetailAction.DueTimeChanged(it)) },
+        )
     }
-}
-
-private enum class DuePicker {
-    Closed,
-    Sheet,
-    Calendar,
 }
 
 @Composable
