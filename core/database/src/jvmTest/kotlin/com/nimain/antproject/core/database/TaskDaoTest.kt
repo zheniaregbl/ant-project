@@ -15,6 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -83,9 +85,9 @@ class TaskDaoTest {
         runTest {
             val task = task()
             db.taskDao().insert(task)
-            db.subtaskDao().insert(subtask(task.id, isDone = true))
-            db.subtaskDao().insert(subtask(task.id, isDone = false))
-            db.subtaskDao().insert(subtask(task.id, isDone = true))
+            db.subtaskDao().insert(subtask(task.id, isDone = true), now = BASE_TIME)
+            db.subtaskDao().insert(subtask(task.id, isDone = false), now = BASE_TIME)
+            db.subtaskDao().insert(subtask(task.id, isDone = true), now = BASE_TIME)
 
             val row =
                 db
@@ -119,11 +121,13 @@ class TaskDaoTest {
         runTest {
             val project = project()
             db.projectDao().insert(project)
-            db.taskDao().insert(task(projectId = project.id))
+            val task = task(projectId = project.id)
+            db.taskDao().insert(task)
+            assertTrue(db.taskDao().exists(task.id))
 
             db.projectDao().delete(project)
 
-            assertEquals(0, db.taskDao().getAll().size)
+            assertFalse(db.taskDao().exists(task.id))
         }
 
     @Test

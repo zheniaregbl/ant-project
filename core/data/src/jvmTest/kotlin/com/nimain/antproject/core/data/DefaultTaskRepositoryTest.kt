@@ -1,15 +1,19 @@
 package com.nimain.antproject.core.data
 
+import androidx.room.useReaderConnection
 import com.nimain.antproject.core.data.repository.DefaultTaskListRepository
 import com.nimain.antproject.core.data.repository.DefaultTaskRepository
 import com.nimain.antproject.core.database.AppDatabase
-import com.nimain.antproject.core.domain.common.exception.ProjectNotFoundException
-import com.nimain.antproject.core.domain.common.exception.TaskNotFoundException
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
+import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -17,7 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
@@ -28,6 +32,7 @@ import kotlin.uuid.Uuid
 class DefaultTaskRepositoryTest {
     private lateinit var db: AppDatabase
     private lateinit var clock: FixedClock
+    private lateinit var appScope: AppCoroutineScope
     private lateinit var tasks: DefaultTaskRepository
     private lateinit var lists: DefaultTaskListRepository
 
@@ -35,12 +40,22 @@ class DefaultTaskRepositoryTest {
     fun setUp() {
         db = createTestDatabase()
         clock = FixedClock(BASE_TIME)
-        tasks = DefaultTaskRepository(db.taskDao(), db.projectDao(), clock)
+        appScope = AppCoroutineScope()
+        tasks =
+            DefaultTaskRepository(
+                taskDao = db.taskDao(),
+                subtaskDao = db.subtaskDao(),
+                projectDao = db.projectDao(),
+                taskTagDao = db.taskTagDao(),
+                appScope = appScope,
+                clock = clock,
+            )
         lists = DefaultTaskListRepository(db.taskDao())
     }
 
     @AfterTest
     fun tearDown() {
+        runTest { appScope.coroutineContext.job.cancelAndJoin() }
         db.close()
     }
 
@@ -67,6 +82,7 @@ class DefaultTaskRepositoryTest {
             val id = tasks.createTaskOrFail(TaskDraft(title = "Позвонить"), projectId = null)
 
             tasks.completeTask(id)
+            awaitWrites()
 
             assertTrue(lists.inboxTasks().isEmpty())
         }
@@ -76,11 +92,13 @@ class DefaultTaskRepositoryTest {
         runTest {
             val id = tasks.createTaskOrFail(TaskDraft(title = "Позвонить"), projectId = null)
             tasks.completeTask(id)
+            awaitWrites()
 
             clock.current = BASE_TIME + 1.hours
             tasks.completeTask(id)
+            awaitWrites()
 
-            val entity = db.taskDao().getAll().single()
+            val entity = assertNotNull(db.taskDao().observeTaskDetail(Uuid.parse(id.value)).first())
             assertEquals(BASE_TIME.toEpochMilliseconds(), entity.completedAt)
         }
 
@@ -89,10 +107,8 @@ class DefaultTaskRepositoryTest {
         runTest {
             val missing = ProjectId(Uuid.generateV7().toString())
 
-            assertFailsWith<ProjectNotFoundException> {
-                tasks.createTask(TaskDraft(title = "Задача"), missing)
-            }
-            assertTrue(db.taskDao().getAll().isEmpty())
+            assertEquals(CreateTaskResult.Failure, tasks.createTask(TaskDraft(title = "Задача"), missing))
+            assertTrue(lists.inboxTasks().isEmpty())
         }
 
     @Test
@@ -133,39 +149,50 @@ class DefaultTaskRepositoryTest {
         }
 
     @Test
-    fun completeMissingTaskFails() =
+    fun completeMissingTaskDoesNothing() =
         runTest {
-            assertFailsWith<TaskNotFoundException> {
-                tasks.completeTask(TaskId(Uuid.generateV7().toString()))
-            }
+            val id = TaskId(Uuid.generateV7().toString())
+            tasks.completeTask(id)
+            awaitWrites()
+
+            assertNull(tasks.observeTask(id).first())
         }
 
     @Test
-    fun updateTaskChangesFieldsAndKeepsCreatedAt() =
+    fun partialUpdatesKeepOtherFieldsAndCreatedAt() =
         runTest {
             val original = TaskDraft(title = "Задача", priority = Priority.Low)
             val id = tasks.createTaskOrFail(original, projectId = null)
 
             clock.current = BASE_TIME + 1.hours
+            val description = "Описание"
 
-            val updated = original.copy(description = "Описание", priority = Priority.None)
+            tasks.updateDescription(id, description)
+            tasks.updatePriority(id, Priority.None)
+            awaitWrites()
 
-            tasks.updateTask(id, updated)
+            val item = assertNotNull(tasks.observeTask(id).first())
+            assertEquals(original.title, item.title)
+            assertEquals(description, item.description)
+            assertEquals(Priority.None, item.priority)
 
-            val item = db.taskDao().getAll().first()
-
-            assertEquals(BASE_TIME.toEpochMilliseconds(), item.createdAt)
-            assertEquals(clock.current.toEpochMilliseconds(), item.updatedAt)
-            assertEquals(updated.description, item.description)
-            assertEquals(updated.priority.weight, item.priority)
+            db.useReaderConnection { connection ->
+                connection.usePrepared("SELECT created_at, updated_at FROM task") { statement ->
+                    assertTrue(statement.step())
+                    assertEquals(BASE_TIME.toEpochMilliseconds(), statement.getLong(0))
+                    assertEquals(clock.current.toEpochMilliseconds(), statement.getLong(1))
+                }
+            }
         }
 
     @Test
-    fun updateMissingTaskFails() =
+    fun updateMissingTaskDoesNothing() =
         runTest {
-            assertFailsWith<TaskNotFoundException> {
-                tasks.updateTask(TaskId(Uuid.generateV7().toString()), TaskDraft("Задача"))
-            }
+            val id = TaskId(Uuid.generateV7().toString())
+            tasks.updateTitle(id, "Задача")
+            awaitWrites()
+
+            assertNull(tasks.observeTask(id).first())
         }
 
     @Test
@@ -177,20 +204,24 @@ class DefaultTaskRepositoryTest {
             assertTrue(lists.inboxTasks().isNotEmpty())
 
             tasks.moveTaskToProject(id = id, projectId = projectId)
+            awaitWrites()
             assertTrue(lists.inboxTasks().isEmpty())
 
             tasks.moveTaskToProject(id = id, projectId = null)
+            awaitWrites()
             assertTrue(lists.inboxTasks().isNotEmpty())
         }
 
     @Test
-    fun moveMissingTaskToProject() =
+    fun movingMissingTaskToProjectDoesNothing() =
         runTest {
             val projectId = db.insertProject()
 
-            assertFailsWith<TaskNotFoundException> {
-                tasks.moveTaskToProject(TaskId(Uuid.generateV7().toString()), projectId)
-            }
+            val id = TaskId(Uuid.generateV7().toString())
+            tasks.moveTaskToProject(id, projectId)
+            awaitWrites()
+
+            assertNull(tasks.observeTask(id).first())
         }
 
     @Test
@@ -198,9 +229,8 @@ class DefaultTaskRepositoryTest {
         runTest {
             val id = tasks.createTaskOrFail(TaskDraft(title = "Задача"), projectId = null)
 
-            assertFailsWith<ProjectNotFoundException> {
-                tasks.moveTaskToProject(id, ProjectId(Uuid.generateV7().toString()))
-            }
+            tasks.moveTaskToProject(id, ProjectId(Uuid.generateV7().toString()))
+            awaitWrites()
 
             assertEquals(
                 id,
@@ -212,5 +242,17 @@ class DefaultTaskRepositoryTest {
         }
 
     @Test
-    fun removeMissingTaskDoesNothing() = runTest { tasks.removeTask(TaskId(Uuid.generateV7().toString())) }
+    fun removeMissingTaskDoesNothing() =
+        runTest {
+            val id = TaskId(Uuid.generateV7().toString())
+            tasks.removeTask(id)
+            awaitWrites()
+
+            assertNull(tasks.observeTask(id).first())
+        }
+
+    private suspend fun awaitWrites() {
+        val job = appScope.coroutineContext.job
+        job.children.toList().joinAll()
+    }
 }

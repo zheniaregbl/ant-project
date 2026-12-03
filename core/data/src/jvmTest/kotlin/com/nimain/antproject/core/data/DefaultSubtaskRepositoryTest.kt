@@ -1,21 +1,23 @@
 package com.nimain.antproject.core.data
 
-import com.nimain.antproject.core.data.mapper.toSubtaskId
-import com.nimain.antproject.core.data.mapper.toTaskId
+import androidx.room.useReaderConnection
 import com.nimain.antproject.core.data.repository.DefaultTaskRepository
 import com.nimain.antproject.core.database.AppDatabase
-import com.nimain.antproject.core.domain.common.exception.SubtaskNotFoundException
-import com.nimain.antproject.core.domain.common.exception.TaskNotFoundException
+import com.nimain.antproject.core.domain.tasks.model.Subtask
 import com.nimain.antproject.core.domain.tasks.model.SubtaskId
-import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -23,162 +25,172 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 class DefaultSubtaskRepositoryTest {
     private lateinit var db: AppDatabase
-    private lateinit var clock: FixedClock
-    private lateinit var subtasks: DefaultSubtaskRepository
-
+    private lateinit var appScope: AppCoroutineScope
     private lateinit var tasks: DefaultTaskRepository
 
     @BeforeTest
     fun setUp() {
         db = createTestDatabase()
-        clock = FixedClock(BASE_TIME)
-        subtasks = DefaultSubtaskRepository(db.subtaskDao(), db.taskDao(), clock)
-        tasks = DefaultTaskRepository(db.taskDao(), db.projectDao(), clock)
+        appScope = AppCoroutineScope()
+        tasks =
+            DefaultTaskRepository(
+                taskDao = db.taskDao(),
+                subtaskDao = db.subtaskDao(),
+                projectDao = db.projectDao(),
+                taskTagDao = db.taskTagDao(),
+                appScope = appScope,
+                clock = FixedClock(BASE_TIME),
+            )
     }
 
     @AfterTest
     fun tearDown() {
+        runTest { appScope.coroutineContext.job.cancelAndJoin() }
         db.close()
     }
 
     @Test
-    fun createdSubtaskAppears() =
+    fun addedSubtaskAppearsOnParentAsIncomplete() =
         runTest {
-            val taskId = createTask()
-            val subtaskId = subtasks.createSubtask(taskId, title = "Подзадача")
+            val taskId = tasks.createTaskOrFail()
 
-            val item = db.subtaskDao().getAll().single()
-            assertEquals(subtaskId, item.id.toSubtaskId())
-            assertEquals(taskId, item.taskId.toTaskId())
-            assertEquals("Подзадача", item.title)
+            val subtask = addSubtask(taskId, "Подзадача")
+
+            assertEquals("Подзадача", subtask.title)
+            assertFalse(subtask.isDone)
         }
 
     @Test
-    fun createSubtaskForMissingTaskFails() =
+    fun addingSubtaskToMissingTaskLeavesNoOrphan() =
         runTest {
-            assertFailsWith<TaskNotFoundException> {
-                subtasks.createSubtask(TaskId(Uuid.generateV7().toString()), "Подзадача")
-            }
+            val missing = TaskId(Uuid.generateV7().toString())
+
+            tasks.addSubtask(missing, "Подзадача")
+            awaitWrites()
+
+            assertEquals(0L, countSubtasks())
         }
 
     @Test
-    fun createSubtaskWithBlankTitleFails() =
+    fun renamingMissingSubtaskLeavesExistingSubtaskUnchanged() =
         runTest {
-            val taskId = createTask()
+            val taskId = tasks.createTaskOrFail()
+            val existing = addSubtask(taskId, "Подзадача")
+            val missing = SubtaskId(Uuid.generateV7().toString())
 
-            assertFailsWith<IllegalArgumentException> {
-                subtasks.createSubtask(taskId, "   ")
-            }
+            tasks.renameSubtask(taskId, missing, "Новое")
+            awaitWrites()
 
-            assertTrue(db.subtaskDao().getAll().isEmpty())
+            assertEquals(listOf(existing), subtasksOf(taskId))
         }
 
     @Test
-    fun renameMissingSubtaskFails() =
+    fun togglingMissingSubtaskLeavesExistingSubtaskUnchanged() =
         runTest {
-            assertFailsWith<SubtaskNotFoundException> {
-                subtasks.renameSubtask(SubtaskId(Uuid.generateV7().toString()), "Подзадача")
-            }
+            val taskId = tasks.createTaskOrFail()
+            val existing = addSubtask(taskId, "Подзадача")
+            val missing = SubtaskId(Uuid.generateV7().toString())
+
+            tasks.toggleSubtaskCompletion(taskId, missing)
+            awaitWrites()
+
+            assertEquals(listOf(existing), subtasksOf(taskId))
         }
 
     @Test
-    fun setDoneMissingSubtaskFails() =
+    fun deletingTaskCascadesToSubtasks() =
         runTest {
-            assertFailsWith<SubtaskNotFoundException> {
-                subtasks.setSubtaskDone(SubtaskId(Uuid.generateV7().toString()), true)
-            }
-        }
-
-    @Test
-    fun subtasksRemovedCascadeWhenTaskWasDeleted() =
-        runTest {
-            val taskId = createTask()
-            subtasks.createSubtask(taskId, "Подзадача")
-
-            assertFalse(db.subtaskDao().getAll().isEmpty())
+            val taskId = tasks.createTaskOrFail()
+            addSubtask(taskId, "Подзадача")
+            assertEquals(1L, countSubtasks())
 
             tasks.removeTask(taskId)
+            awaitWrites()
 
-            assertTrue(db.subtaskDao().getAll().isEmpty())
+            assertNull(tasks.observeTask(taskId).first())
+            assertEquals(0L, countSubtasks())
         }
 
     @Test
     fun renameSubtaskChangesTitle() =
         runTest {
-            val subtaskId = subtasks.createSubtask(createTask(), "Старое")
+            val taskId = tasks.createTaskOrFail()
+            val subtask = addSubtask(taskId, "Старое")
 
-            subtasks.renameSubtask(subtaskId, "  Новое  ")
+            tasks.renameSubtask(taskId, subtask.id, "Новое")
+            awaitWrites()
 
-            assertEquals(
-                "Новое",
-                db
-                    .subtaskDao()
-                    .getAll()
-                    .single()
-                    .title,
-            )
+            assertEquals(listOf(subtask.copy(title = "Новое")), subtasksOf(taskId))
         }
 
     @Test
-    fun setSubtaskDoneTogglesState() =
+    fun togglingSubtaskChangesCompletionAndPreservesParentStatus() =
         runTest {
-            val subtaskId = subtasks.createSubtask(createTask(), "Подзадача")
+            val taskId = tasks.createTaskOrFail()
+            val subtask = addSubtask(taskId, "Подзадача")
+            val parentStatus = assertNotNull(tasks.observeTask(taskId).first()).status
 
-            subtasks.setSubtaskDone(subtaskId, true)
-            assertTrue(
-                db
-                    .subtaskDao()
-                    .getAll()
-                    .single()
-                    .isDone,
-            )
+            tasks.toggleSubtaskCompletion(taskId, subtask.id)
+            awaitWrites()
 
-            subtasks.setSubtaskDone(subtaskId, false)
-            assertFalse(
-                db
-                    .subtaskDao()
-                    .getAll()
-                    .single()
-                    .isDone,
-            )
+            val parent = assertNotNull(tasks.observeTask(taskId).first())
+            assertTrue(parent.subtasks.single().isDone)
+            assertEquals(parentStatus, parent.status)
+
+            tasks.toggleSubtaskCompletion(taskId, subtask.id)
+            awaitWrites()
+
+            assertFalse(subtasksOf(taskId).single().isDone)
         }
 
     @Test
-    fun settingSameDoneStateTwiceDoesNotFail() =
+    fun twoQueuedTogglesRestoreOriginalCompletion() =
         runTest {
-            val subtaskId = subtasks.createSubtask(createTask(), "Подзадача")
+            val taskId = tasks.createTaskOrFail()
+            val subtask = addSubtask(taskId, "Подзадача")
 
-            subtasks.setSubtaskDone(subtaskId, true)
-            subtasks.setSubtaskDone(subtaskId, true)
+            tasks.toggleSubtaskCompletion(taskId, subtask.id)
+            tasks.toggleSubtaskCompletion(taskId, subtask.id)
+            awaitWrites()
 
-            assertTrue(
-                db
-                    .subtaskDao()
-                    .getAll()
-                    .single()
-                    .isDone,
-            )
+            assertFalse(subtasksOf(taskId).single().isDone)
         }
 
     @Test
     fun removeSubtaskDeletesOnlyIt() =
         runTest {
-            val taskId = createTask()
-            val removed = subtasks.createSubtask(taskId, "Удалить")
-            val kept = subtasks.createSubtask(taskId, "Оставить")
+            val taskId = tasks.createTaskOrFail()
+            val removed = addSubtask(taskId, "Удалить")
+            val kept = addSubtask(taskId, "Оставить")
 
-            subtasks.removeSubtask(removed)
+            tasks.removeSubtask(taskId, removed.id)
+            awaitWrites()
 
-            assertEquals(
-                kept,
-                db
-                    .subtaskDao()
-                    .getAll()
-                    .single()
-                    .id
-                    .toSubtaskId(),
-            )
+            assertEquals(listOf(kept), subtasksOf(taskId))
         }
 
-    private suspend fun createTask(): TaskId = tasks.createTaskOrFail(TaskDraft(title = "Задача"), projectId = null)
+    private suspend fun addSubtask(
+        taskId: TaskId,
+        title: String,
+    ): Subtask {
+        tasks.addSubtask(taskId, title)
+        awaitWrites()
+        return subtasksOf(taskId).single { it.title == title }
+    }
+
+    private suspend fun subtasksOf(taskId: TaskId): List<Subtask> =
+        assertNotNull(tasks.observeTask(taskId).first()).subtasks
+
+    private suspend fun countSubtasks(): Long =
+        db.useReaderConnection { connection ->
+            connection.usePrepared("SELECT COUNT(*) FROM subtask") { statement ->
+                assertTrue(statement.step())
+                statement.getLong(0)
+            }
+        }
+
+    private suspend fun awaitWrites() {
+        val job = appScope.coroutineContext.job
+        job.children.toList().joinAll()
+    }
 }

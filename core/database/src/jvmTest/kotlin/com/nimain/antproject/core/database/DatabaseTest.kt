@@ -1,6 +1,7 @@
 package com.nimain.antproject.core.database
 
 import androidx.room.Room
+import androidx.room.useReaderConnection
 import com.nimain.antproject.core.database.entity.SubtaskEntity
 import com.nimain.antproject.core.database.entity.TagEntity
 import com.nimain.antproject.core.database.entity.TaskEntity
@@ -53,17 +54,20 @@ class DatabaseTest {
                 )
 
             appDb.taskDao().insert(inputTask)
-            appDb.subtaskDao().insert(inputSubtask)
+            appDb.subtaskDao().insert(inputSubtask, now = inputTask.updatedAt)
+            assertEquals(1L, countSubtasks())
 
-            var subtasks = appDb.subtaskDao().getAll()
+            appDb.taskDao().deleteById(inputTask.id)
 
-            assertEquals(1, subtasks.size)
+            assertEquals(0L, countSubtasks())
+        }
 
-            appDb.taskDao().delete(inputTask)
-
-            subtasks = appDb.subtaskDao().getAll()
-
-            assertEquals(0, subtasks.size)
+    private suspend fun countSubtasks(): Long =
+        appDb.useReaderConnection { connection ->
+            connection.usePrepared("SELECT COUNT(*) FROM subtask") { statement ->
+                check(statement.step())
+                statement.getLong(0)
+            }
         }
 
     @Test
