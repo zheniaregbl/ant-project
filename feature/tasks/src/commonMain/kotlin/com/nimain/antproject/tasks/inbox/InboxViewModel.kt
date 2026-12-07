@@ -2,7 +2,6 @@ package com.nimain.antproject.tasks.inbox
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nimain.antproject.core.domain.common.exception.TaskNotFoundException
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
@@ -65,12 +64,7 @@ internal class InboxViewModel(
     private fun deleteTask(taskId: TaskId) {
         completedTasksMap.update { it.minus(taskId) }
 
-        viewModelScope.launch {
-            try {
-                taskRepository.removeTask(taskId)
-            } catch (_: TaskNotFoundException) {
-            }
-        }
+        taskRepository.removeTask(taskId)
     }
 
     private fun completeTask(taskId: TaskId) {
@@ -83,22 +77,14 @@ internal class InboxViewModel(
                 ?.firstOrNull { it.value.id == taskId }
                 ?: return
 
-        viewModelScope.launch {
-            try {
-                completedTasksMap.update {
-                    it.plus(
-                        taskId to (item.copy(status = TaskListItemStatus.Done) to index),
-                    )
-                }
-                viewModelScope.launch {
-                    delay(REMOVE_COMPLETED_TASK_DELAY_MILLIS.milliseconds)
-                    completedTasksMap.update { it.minus(taskId) }
-                }
-                taskRepository.completeTask(taskId)
-            } catch (_: TaskNotFoundException) {
-                completedTasksMap.update { it.minus(taskId) }
-            }
+        completedTasksMap.update {
+            it.plus(taskId to (item.copy(status = TaskListItemStatus.Done) to index))
         }
+        viewModelScope.launch {
+            delay(REMOVE_COMPLETED_TASK_DELAY_MILLIS.milliseconds)
+            completedTasksMap.update { it.minus(taskId) }
+        }
+        taskRepository.completeTask(taskId)
     }
 
     private companion object {

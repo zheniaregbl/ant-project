@@ -1,6 +1,5 @@
 package com.nimain.antproject.feature.tasks.inbox
 
-import com.nimain.antproject.core.domain.common.exception.TaskNotFoundException
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
@@ -25,6 +24,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.ExperimentalUuidApi
@@ -33,7 +33,7 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class)
 class InboxViewModelTest {
     private val taskList = FakeTaskListRepository()
-    private val tasks = FakeTaskRepository()
+    private val tasks = FakeTaskRepository(taskList)
 
     @BeforeTest
     fun setUp() {
@@ -108,6 +108,7 @@ class InboxViewModelTest {
             viewModel.onAction(InboxAction.TaskChecked(task.id))
 
             assertEquals(listOf(task.id), tasks.completedIds)
+            assertEquals(TaskListItemStatus.Done, taskList.findTask(task.id)?.status)
         }
 
     @Test
@@ -120,7 +121,6 @@ class InboxViewModelTest {
             taskList.emitInbox(listOf(a, b, c))
 
             viewModel.onAction(InboxAction.TaskChecked(b.id))
-            taskList.emitInbox(listOf(a, c))
 
             val during = viewModel.content()
             assertEquals(listOf(a.id, b.id, c.id), during.map { it.id })
@@ -139,7 +139,6 @@ class InboxViewModelTest {
             taskList.emitInbox(listOf(task))
 
             viewModel.onAction(InboxAction.TaskChecked(task.id))
-            taskList.emitInbox(emptyList())
 
             assertEquals(listOf(task.id), viewModel.content().map { it.id })
 
@@ -173,19 +172,6 @@ class InboxViewModelTest {
         }
 
     @Test
-    fun missingTaskRollsBackDoneSnapshot() =
-        runTest {
-            val task = listItem("A")
-            tasks.completeError = TaskNotFoundException(task.id)
-            val viewModel = createViewModel()
-            taskList.emitInbox(listOf(task))
-
-            viewModel.onAction(InboxAction.TaskChecked(task.id))
-
-            assertEquals(TaskListItemStatus.Active, viewModel.content().single().status)
-        }
-
-    @Test
     fun confirmedDeleteRemovesTask() =
         runTest {
             val task = listItem("A")
@@ -195,6 +181,8 @@ class InboxViewModelTest {
             viewModel.onAction(InboxAction.DeleteTaskConfirmed(task.id))
 
             assertEquals(listOf(task.id), tasks.removedIds)
+            assertNull(taskList.findTask(task.id))
+            assertIs<InboxUiState.Empty>(viewModel.uiState.value)
         }
 }
 

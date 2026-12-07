@@ -37,20 +37,20 @@ import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.moon_svg
 import com.nimain.antproject.core.designsystem.components.AntCaption
 import com.nimain.antproject.core.designsystem.components.chip.filter.AntFilterChip
-import com.nimain.antproject.core.designsystem.components.dialog.ConfirmDialog
 import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButton
 import com.nimain.antproject.core.designsystem.components.layout.LocalBottomBarPadding
 import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyIllustration
 import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyStateLayout
 import com.nimain.antproject.core.designsystem.components.layout.loading.LoadingStateLayout
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRow
-import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowModel
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
+import com.nimain.antproject.tasks.components.taskActions
+import com.nimain.antproject.tasks.inbox.mapper.toRowModel
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -84,7 +84,6 @@ internal fun InboxContent(
     modifier: Modifier = Modifier,
 ) {
     var menuTaskId by rememberSaveable { mutableStateOf<TaskId?>(null) }
-    var deleteTaskId by rememberSaveable { mutableStateOf<TaskId?>(null) }
 
     Scaffold(modifier = modifier) { padding ->
         val top = padding.calculateTopPadding()
@@ -115,27 +114,15 @@ internal fun InboxContent(
 
     val tasks = (state as? InboxUiState.Content)?.tasks.orEmpty()
     val menuTask = tasks.find { it.id == menuTaskId }
-    val deleteTask = tasks.find { it.id == deleteTaskId }
 
     if (menuTask != null) {
         TaskActionsSheet(
             title = menuTask.title,
-            onDelete = { deleteTaskId = menuTask.id },
+            actions =
+                taskActions(menuTask.title) {
+                    onAction(InboxAction.DeleteTaskConfirmed(menuTask.id))
+                },
             onDismiss = { menuTaskId = null },
-        )
-    }
-
-    if (deleteTask != null) {
-        ConfirmDialog(
-            title = "Удалить задачу?",
-            message = "«${deleteTask.title}» будет удалена без возможности восстановления.",
-            confirmText = "Удалить",
-            dismissText = "Отменить",
-            onConfirm = {
-                onAction(InboxAction.DeleteTaskConfirmed(deleteTask.id))
-                deleteTaskId = null
-            },
-            onDismiss = { deleteTaskId = null },
         )
     }
 }
@@ -282,11 +269,7 @@ private fun TaskList(
                                 ),
                             fadeOutSpec = tween(durationMillis = ITEM_FADE_OUT_DURATION_MILLIS),
                         ),
-                model =
-                    TaskRowModel(
-                        title = item.title,
-                        isDone = item.status == TaskListItemStatus.Done,
-                    ),
+                model = item.toRowModel(),
                 onClick = { onTaskClick(item.id) },
                 onLongClick = { onLongClickTask(item.id) },
                 onCheckedChange = { onComplete(item.id) },

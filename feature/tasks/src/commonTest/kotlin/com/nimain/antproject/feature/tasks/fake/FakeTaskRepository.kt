@@ -1,86 +1,94 @@
 package com.nimain.antproject.feature.tasks.fake
 
-import com.nimain.antproject.core.domain.projects.ProjectId
+import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.tags.TagId
+import com.nimain.antproject.core.domain.tasks.model.Priority
+import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
-internal class FakeTaskRepository : TaskRepository {
-    val createdTasks = mutableListOf<CreatedTask>()
-    val updatedTasks = mutableListOf<Pair<TaskId, TaskDraft>>()
+internal class FakeTaskRepository(
+    private val taskList: FakeTaskListRepository,
+) : TaskRepository {
     val completedIds = mutableListOf<TaskId>()
     val removedIds = mutableListOf<TaskId>()
-    val movedTasks = mutableListOf<Pair<TaskId, ProjectId?>>()
-    val setTagsCalls = mutableListOf<Pair<TaskId, Set<TagId>>>()
 
-    var createFailure: CreateTaskResult? = null
-    var updateError: Throwable? = null
-    var completeError: Throwable? = null
-    var removeError: Throwable? = null
-    var moveError: Throwable? = null
-    var setTagsError: Throwable? = null
+    override fun completeTask(id: TaskId) {
+        completedIds += id
+        taskList.completeTask(id)
+    }
 
-    val details = MutableStateFlow<Map<TaskId, TaskDetail>>(emptyMap())
+    override fun removeTask(id: TaskId) {
+        removedIds += id
+        taskList.removeTask(id)
+    }
+
+    override fun observeTask(id: TaskId): Flow<TaskDetail?> = unsupportedOperation()
 
     override suspend fun createTask(
         draft: TaskDraft,
         projectId: ProjectId?,
-    ): CreateTaskResult {
-        createFailure?.let { return it }
-        val id = TaskId("fake-${createdTasks.size + 1}")
-        createdTasks += CreatedTask(id, draft, projectId)
-        return CreateTaskResult.Success(id)
-    }
+    ): CreateTaskResult = unsupportedOperation()
 
-    override fun observeTask(id: TaskId): Flow<TaskDetail?> =
-        details
-            .map { it[id] }
-            .distinctUntilChanged()
+    override fun reopenTask(id: TaskId): Unit = unsupportedOperation()
 
-    override suspend fun updateTask(
-        id: TaskId,
-        draft: TaskDraft,
-    ) {
-        updateError?.let { throw it }
-        updatedTasks += id to draft
-    }
-
-    override suspend fun completeTask(id: TaskId) {
-        completeError?.let { throw it }
-        completedIds += id
-    }
-
-    override suspend fun removeTask(id: TaskId) {
-        removeError?.let { throw it }
-        removedIds += id
-    }
-
-    override suspend fun moveTaskToProject(
+    override fun moveTaskToProject(
         id: TaskId,
         projectId: ProjectId?,
-    ) {
-        moveError?.let { throw it }
-        movedTasks += id to projectId
-    }
+    ): Unit = unsupportedOperation()
 
-    override suspend fun setTags(
-        taskId: TaskId,
-        tags: Set<TagId>,
-    ) {
-        setTagsError?.let { throw it }
-        setTagsCalls += taskId to tags
-    }
+    override fun updateTitle(
+        id: TaskId,
+        title: String,
+    ): Unit = unsupportedOperation()
 
-    data class CreatedTask(
-        val id: TaskId,
-        val draft: TaskDraft,
-        val projectId: ProjectId?,
-    )
+    override fun updateDescription(
+        id: TaskId,
+        description: String?,
+    ): Unit = unsupportedOperation()
+
+    override fun updatePriority(
+        id: TaskId,
+        priority: Priority,
+    ): Unit = unsupportedOperation()
+
+    override fun updateDueDateTime(
+        id: TaskId,
+        dueDate: LocalDate?,
+        dueTime: LocalTime?,
+    ): Unit = unsupportedOperation()
+
+    override fun addSubtask(
+        id: TaskId,
+        title: String,
+    ): Unit = unsupportedOperation()
+
+    override fun renameSubtask(
+        id: TaskId,
+        subtaskId: SubtaskId,
+        title: String,
+    ): Unit = unsupportedOperation()
+
+    override fun toggleSubtaskCompletion(
+        id: TaskId,
+        subtaskId: SubtaskId,
+    ): Unit = unsupportedOperation()
+
+    override fun removeSubtask(
+        id: TaskId,
+        subtaskId: SubtaskId,
+    ): Unit = unsupportedOperation()
+
+    override fun toggleTag(
+        id: TaskId,
+        tagId: TagId,
+    ): Unit = unsupportedOperation()
+
+    private fun unsupportedOperation(): Nothing = error("This test fake supports only completing and removing tasks")
 }
