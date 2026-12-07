@@ -46,7 +46,7 @@ internal class FakeTaskListRepository : TaskListRepository {
     override fun observeInboxTasks(): Flow<TasksResult> =
         inbox.filterNotNull().map { result ->
             if (result is TasksResult.Success) {
-                TasksResult.Success(result.tasks.filterNot { it.status == TaskListItemStatus.Done })
+                TasksResult.Success(result.tasks.filter { it.status == TaskListItemStatus.Active })
             } else {
                 result
             }
