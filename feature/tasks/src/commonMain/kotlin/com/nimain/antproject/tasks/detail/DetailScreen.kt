@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,13 +48,13 @@ import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
 import com.nimain.antproject.tasks.components.duepick.DuePickSheet
-import com.nimain.antproject.tasks.components.subtaskActions
 import com.nimain.antproject.tasks.components.taskActions
-import com.nimain.antproject.tasks.detail.components.DueRow
 import com.nimain.antproject.tasks.detail.components.PrioritySelector
+import com.nimain.antproject.tasks.detail.components.SubtaskActionsMenu
+import com.nimain.antproject.tasks.detail.components.SubtaskEditorSheet
 import com.nimain.antproject.tasks.detail.components.SubtaskList
 import com.nimain.antproject.tasks.detail.components.SubtaskTitleMode
-import com.nimain.antproject.tasks.detail.components.SubtaskTitleSheet
+import com.nimain.antproject.tasks.detail.components.TaskDetailSection
 import com.nimain.antproject.tasks.detail.components.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -184,73 +182,22 @@ private fun Editor(
 
     LazyColumn(modifier = modifier) {
         item {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp, bottom = 16.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                AntCheckbox(
-                    isDone = state.taskDetail.status is TaskStatus.Done,
-                    color = state.taskDetail.priority.color(),
-                    size = AntCheckboxSize.Medium,
-                    onClick = { onAction(DetailAction.TaskToggled) },
-                )
-                AntTextField(
-                    modifier =
-                        Modifier
-                            .padding(top = 10.dp, end = AntTheme.spacing.screenHorizontal),
-                    state = title,
-                    placeholder = "Название задачи",
-                    variant = AntTextFieldVariant.Plain,
-                    textStyle = MaterialTheme.typography.titleLarge,
-                    errorText = titleError,
-                    enabled = canEdit,
-                )
-            }
+            TaskTitleSection(
+                taskDetail = state.taskDetail,
+                title = title,
+                onToggleCompletion = { onAction(DetailAction.TaskToggled) },
+                errorTitle = titleError,
+                canEdit = canEdit,
+            )
         }
         item {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = AntTheme.spacing.screenHorizontal),
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .background(
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = MaterialTheme.shapes.medium,
-                            ),
-                ) {
-                    DueRow(
-                        modifier =
-                            Modifier
-                                .clip(MaterialTheme.shapes.medium)
-                                .fillMaxWidth(),
-                        dueDate = state.taskDetail.dueDate,
-                        dueTime = state.taskDetail.dueTime,
-                        canEdit = canEdit,
-                        onClick = { showDuePicker = true },
-                    )
-                }
-                AntTextField(
-                    modifier =
-                        Modifier
-                            .background(
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = MaterialTheme.shapes.medium,
-                            ).padding(horizontal = 18.dp, vertical = 16.dp),
-                    state = description,
-                    placeholder = "Описание задачи...",
-                    variant = AntTextFieldVariant.Plain,
-                    textStyle = MaterialTheme.typography.bodyMedium,
-                    enabled = canEdit,
-                )
-            }
+            TaskDetailSection(
+                dueDate = state.taskDetail.dueDate,
+                dueTime = state.taskDetail.dueTime,
+                canEdit = canEdit,
+                description = description,
+                onDueClick = { showDuePicker = true },
+            )
         }
         item {
             SubtaskList(
@@ -281,49 +228,23 @@ private fun Editor(
     val menuSubtask = state.taskDetail.subtasks.firstOrNull { it.id == menuSubtaskId }
 
     if (canEdit && menuSubtask != null) {
-        TaskActionsSheet(
+        SubtaskActionsMenu(
             title = menuSubtask.title,
-            actions =
-                subtaskActions(
-                    title = menuSubtask.title,
-                    canEdit = !menuSubtask.isDone,
-                    onRename = {
-                        subtaskTitleMode = SubtaskTitleMode.Rename(menuSubtask.id)
-                    },
-                    onDeleteConfirm = {
-                        onAction(DetailAction.SubtaskDeleted(menuSubtask.id))
-                    },
-                ),
+            canEdit = !menuSubtask.isDone,
+            onRename = { subtaskTitleMode = SubtaskTitleMode.Rename(menuSubtask.id) },
+            onDeleteConfirm = { onAction(DetailAction.SubtaskDeleted(menuSubtask.id)) },
             onDismiss = { menuSubtaskId = null },
         )
     }
 
     if (canEdit) {
-        when (val mode = subtaskTitleMode) {
-            SubtaskTitleMode.Closed -> Unit
-
-            SubtaskTitleMode.Add ->
-                SubtaskTitleSheet(
-                    header = "Новая подзадача",
-                    initialTitle = "",
-                    submitLabel = "Добавить",
-                    onSubmit = { onAction(DetailAction.SubtaskCreated(it)) },
-                    onDismiss = { subtaskTitleMode = SubtaskTitleMode.Closed },
-                )
-
-            is SubtaskTitleMode.Rename -> {
-                val subtask = state.taskDetail.subtasks.firstOrNull { it.id == mode.id }
-                if (subtask != null) {
-                    SubtaskTitleSheet(
-                        header = "Переименовать подзадачу",
-                        initialTitle = subtask.title,
-                        submitLabel = "Сохранить",
-                        onSubmit = { onAction(DetailAction.SubtaskRenamed(subtask.id, it)) },
-                        onDismiss = { subtaskTitleMode = SubtaskTitleMode.Closed },
-                    )
-                }
-            }
-        }
+        SubtaskEditorSheet(
+            mode = subtaskTitleMode,
+            subtasks = state.taskDetail.subtasks,
+            onAdd = { title -> onAction(DetailAction.SubtaskCreated(title)) },
+            onRename = { id, title -> onAction(DetailAction.SubtaskRenamed(id, title)) },
+            onDismiss = { subtaskTitleMode = SubtaskTitleMode.Closed },
+        )
     }
 
     if (showDuePicker && canEdit) {
@@ -333,6 +254,42 @@ private fun Editor(
             onDismiss = { showDuePicker = false },
             onChangeDate = { onAction(DetailAction.DueDateChanged(it)) },
             onChangeTime = { onAction(DetailAction.DueTimeChanged(it)) },
+        )
+    }
+}
+
+@Composable
+private fun TaskTitleSection(
+    taskDetail: TaskDetail,
+    title: TextFieldState,
+    errorTitle: String?,
+    canEdit: Boolean,
+    onToggleCompletion: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp, bottom = 16.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        AntCheckbox(
+            isDone = taskDetail.status is TaskStatus.Done,
+            color = taskDetail.priority.color(),
+            size = AntCheckboxSize.Medium,
+            onClick = onToggleCompletion,
+        )
+        AntTextField(
+            modifier =
+                Modifier
+                    .padding(top = 10.dp, end = AntTheme.spacing.screenHorizontal),
+            state = title,
+            placeholder = "Название задачи",
+            variant = AntTextFieldVariant.Plain,
+            textStyle = MaterialTheme.typography.titleLarge,
+            errorText = errorTitle,
+            enabled = canEdit,
         )
     }
 }
