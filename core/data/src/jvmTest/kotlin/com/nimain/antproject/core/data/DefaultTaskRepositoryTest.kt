@@ -9,6 +9,7 @@ import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
+import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
@@ -90,16 +91,42 @@ class DefaultTaskRepositoryTest {
     @Test
     fun completingTaskTwiceKeepsFirstCompletionTime() =
         runTest {
-            val id = tasks.createTaskOrFail(TaskDraft(title = "Позвонить"), projectId = null)
+            val id = tasks.createTaskOrFail()
+            assertEquals(TaskStatus.Active, assertNotNull(tasks.observeTask(id).first()).status)
+
             tasks.completeTask(id)
             awaitWrites()
+
+            val expected = TaskStatus.Done(completedAt = BASE_TIME)
+            assertEquals(expected, assertNotNull(tasks.observeTask(id).first()).status)
 
             clock.current = BASE_TIME + 1.hours
             tasks.completeTask(id)
             awaitWrites()
 
-            val entity = assertNotNull(db.taskDao().observeTaskDetail(Uuid.parse(id.value)).first())
-            assertEquals(BASE_TIME.toEpochMilliseconds(), entity.completedAt)
+            assertEquals(expected, assertNotNull(tasks.observeTask(id).first()).status)
+        }
+
+    @Test
+    fun reopeningCompletedTaskRestoresActiveStatus() =
+        runTest {
+            val id = tasks.createTaskOrFail()
+
+            tasks.completeTask(id)
+            awaitWrites()
+
+            assertEquals(
+                TaskStatus.Done(completedAt = BASE_TIME),
+                assertNotNull(tasks.observeTask(id).first()).status,
+            )
+
+            tasks.reopenTask(id)
+            awaitWrites()
+
+            assertEquals(
+                TaskStatus.Active,
+                assertNotNull(tasks.observeTask(id).first()).status,
+            )
         }
 
     @Test
