@@ -62,6 +62,9 @@ private val BottomListTaskPadding = 30.dp
 @Composable
 internal fun TaskListContent(
     state: TaskListUiState,
+    title: String,
+    emptyIllustration: EmptyIllustration,
+    emptyText: String,
     onAction: (TaskListAction) -> Unit,
     onTaskClick: (TaskId) -> Unit,
     modifier: Modifier = Modifier,
@@ -81,12 +84,14 @@ internal fun TaskListContent(
                     Modifier
                         .padding(top = 14.dp)
                         .padding(horizontal = AntTheme.spacing.screenHorizontal),
-                text = "Входящие",
+                text = title,
                 style = MaterialTheme.typography.displayMedium,
             )
             TasksListSection(
                 modifier = Modifier.fillMaxSize(),
                 state = state,
+                emptyIllustration = emptyIllustration,
+                emptyText = emptyText,
                 onLongClickTask = { menuTaskId = it },
                 onComplete = { onAction(TaskListAction.TaskChecked(it)) },
                 onTaskClick = onTaskClick,
@@ -125,7 +130,7 @@ private fun HeaderSection(
         val countText =
             when (state) {
                 is TaskListUiState.Content -> "${state.tasks.size} задач"
-                TaskListUiState.Empty -> "0 задач"
+                TaskListUiState.Empty -> "Нет задач"
                 TaskListUiState.Loading, TaskListUiState.Error -> null
             }
         if (countText != null) AntCaption(text = countText) else Spacer(Modifier)
@@ -140,6 +145,8 @@ private fun HeaderSection(
 @Composable
 private fun TasksListSection(
     state: TaskListUiState,
+    emptyIllustration: EmptyIllustration,
+    emptyText: String,
     onLongClickTask: (TaskId) -> Unit,
     onComplete: (TaskId) -> Unit,
     onTaskClick: (TaskId) -> Unit,
@@ -169,8 +176,8 @@ private fun TasksListSection(
                         Modifier
                             .fillMaxSize()
                             .padding(bottom = LocalBottomBarPadding.current),
-                    illustration = EmptyIllustration.Inbox,
-                    text = "Входящие разобраны",
+                    illustration = emptyIllustration,
+                    text = emptyText,
                 )
             }
             TaskListUiState.Error -> {
@@ -261,6 +268,9 @@ private fun TaskListScreenCatalog() {
                             ),
                         ),
                     ),
+                title = "Входящие",
+                emptyIllustration = EmptyIllustration.Inbox,
+                emptyText = "Входящие разобраны",
                 onAction = {},
                 onTaskClick = {},
                 modifier = Modifier.fillMaxSize(),

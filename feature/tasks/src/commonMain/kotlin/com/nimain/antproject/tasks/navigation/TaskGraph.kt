@@ -18,12 +18,12 @@ import androidx.navigation.toRoute
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.navigation.rememberNavActions
 import com.nimain.antproject.tasks.ProjectListScreen
-import com.nimain.antproject.tasks.ScheduledScreen
 import com.nimain.antproject.tasks.TaskListFilter
 import com.nimain.antproject.tasks.TaskListScreen
 import com.nimain.antproject.tasks.detail.DetailScreen
 import com.nimain.antproject.tasks.inbox.InboxScreen
 import com.nimain.antproject.tasks.time.ProvideCurrentDate
+import com.nimain.antproject.tasks.today.TodayScreen
 
 private const val TAB_FADE_DURATION_MS = 200
 
@@ -48,6 +48,7 @@ private val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> Exi
     }
 }
 
+@Suppress("LongMethod")
 fun NavGraphBuilder.tasksGraph(navController: NavController) {
     navigation<TasksGraph>(startDestination = Inbox) {
         composable<Inbox>(
@@ -57,7 +58,6 @@ fun NavGraphBuilder.tasksGraph(navController: NavController) {
             popExitTransition = tabExit,
         ) { entry ->
             val navActions = rememberNavActions(navController, entry)
-
             ProvideCurrentDate {
                 InboxScreen(
                     modifier = Modifier.fillMaxSize(),
@@ -71,7 +71,15 @@ fun NavGraphBuilder.tasksGraph(navController: NavController) {
             exitTransition = tabExit,
             popEnterTransition = tabEnter,
             popExitTransition = tabExit,
-        ) { ScheduledScreen(modifier = Modifier.fillMaxSize()) }
+        ) { entry ->
+            val navActions = rememberNavActions(navController, entry)
+            ProvideCurrentDate {
+                TodayScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    navigateToDetails = { navActions.to(TaskDetail(it.value)) },
+                )
+            }
+        }
 
         composable<Projects>(
             enterTransition = tabEnter,
