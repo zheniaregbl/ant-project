@@ -7,7 +7,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -18,16 +17,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nimain.antproject.core.navigation.NavActions
 import com.nimain.antproject.navigation.TopLevelRoute
+import com.nimain.antproject.tasks.components.quickadd.QuickAddMode
 import com.nimain.antproject.tasks.navigation.TaskDetail
-import kotlin.collections.asReversed
+import com.nimain.antproject.tasks.navigation.Today
 
 @Stable
 class AntAppState(
     val navController: NavHostController,
     val topLevelRoutes: List<TopLevelRoute>,
-    quickAddOpen: MutableState<Boolean>,
+    quickAddModeState: MutableState<QuickAddMode?>,
 ) {
-    var isQuickAddOpen by quickAddOpen
+    var quickAddMode by quickAddModeState
         private set
 
     val currentDestination: NavDestination?
@@ -63,11 +63,16 @@ class AntAppState(
     }
 
     fun openQuickAdd() {
-        isQuickAddOpen = true
+        val destination = navController.currentBackStackEntry?.destination
+        quickAddMode =
+            when {
+                destination?.hasRoute<Today>() == true -> QuickAddMode.Today
+                else -> QuickAddMode.Inbox
+            }
     }
 
     fun closeQuickAdd() {
-        isQuickAddOpen = false
+        quickAddMode = null
     }
 }
 
@@ -81,8 +86,8 @@ fun rememberAntAppState(
     topLevelRoutes: List<TopLevelRoute>,
     navController: NavHostController = rememberNavController(),
 ): AntAppState {
-    val quickAddOpen = rememberSaveable { mutableStateOf(false) }
-    return remember(navController, topLevelRoutes, quickAddOpen) {
-        AntAppState(navController, topLevelRoutes, quickAddOpen)
+    val quickAddMode = remember { mutableStateOf<QuickAddMode?>(null) }
+    return remember(navController, topLevelRoutes, quickAddMode) {
+        AntAppState(navController, topLevelRoutes, quickAddMode)
     }
 }

@@ -10,10 +10,13 @@ import androidx.lifecycle.viewModelScope
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
+import com.nimain.antproject.core.domain.time.CurrentDateProvider
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class QuickAddViewModel(
     private val repository: TaskRepository,
+    private val currentDateProvider: CurrentDateProvider,
 ) : ViewModel() {
     val title = TextFieldState()
 
@@ -25,7 +28,7 @@ class QuickAddViewModel(
             title.text.isNotBlank() &&
                 (status == SubmitStatus.Idle || status == SubmitStatus.Failed)
 
-    fun onSubmit() {
+    fun onSubmit(mode: QuickAddMode) {
         if (!canSubmit) return
         val text = title.text.toString().trim()
         status = SubmitStatus.Saving
@@ -35,7 +38,18 @@ class QuickAddViewModel(
                 when (
                     val result =
                         repository.createTask(
-                            draft = TaskDraft(title = text),
+                            draft =
+                                TaskDraft(
+                                    title = text,
+                                    dueDate =
+                                        if (mode ==
+                                            QuickAddMode.Today
+                                        ) {
+                                            currentDateProvider.observeCurrentDate().first()
+                                        } else {
+                                            null
+                                        },
+                                ),
                             projectId = null,
                         )
                 ) {
