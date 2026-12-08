@@ -6,8 +6,6 @@ import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.feature.tasks.fake.FakeTaskListRepository
 import com.nimain.antproject.feature.tasks.fake.FakeTaskRepository
-import com.nimain.antproject.tasks.inbox.InboxAction
-import com.nimain.antproject.tasks.inbox.InboxUiState
 import com.nimain.antproject.tasks.inbox.InboxViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
