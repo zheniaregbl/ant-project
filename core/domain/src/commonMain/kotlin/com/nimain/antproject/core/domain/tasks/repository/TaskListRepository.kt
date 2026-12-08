@@ -1,7 +1,6 @@
 package com.nimain.antproject.core.domain.tasks.repository
 
 import com.nimain.antproject.core.domain.projects.model.ProjectId
-import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.result.TasksResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -22,7 +21,7 @@ interface TaskListRepository {
      * Сначала идут задачи со сроком по возрастанию даты,
      * затем задачи без срока, новые сверху.
      */
-    fun observeProjectTasks(projectId: ProjectId): Flow<List<TaskListItem>>
+    fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult>
 
     // Today
 
@@ -35,7 +34,7 @@ interface TaskListRepository {
      * затем задачи на [today] без времени, затем задачи на [today] со временем
      * по возрастанию времени.
      */
-    fun observeTodayTasks(today: LocalDate): Flow<List<TaskListItem>>
+    fun observeTodayTasks(today: LocalDate): Flow<TasksResult>
 
     // Date range
 
@@ -49,5 +48,5 @@ interface TaskListRepository {
     fun observeDateRangeTasks(
         fromDate: LocalDate,
         toDate: LocalDate,
-    ): Flow<List<TaskListItem>>
+    ): Flow<TasksResult>
 }

@@ -57,6 +57,21 @@ interface TaskDao {
     )
     fun observeInbox(): Flow<List<TaskListRow>>
 
+    @Query(
+        """
+    SELECT t.id, t.title, t.status, t.priority, t.due_date, t.due_time,
+           t.recurrence IS NOT NULL AS is_recurring,
+           p.title AS project_title,
+           (SELECT COUNT(*) FROM subtask s WHERE s.task_id = t.id) AS total_subtasks,
+           (SELECT COUNT(*) FROM subtask s WHERE s.task_id = t.id AND s.is_done = 1) AS done_subtasks
+    FROM task t
+    LEFT JOIN project p ON p.id = t.project_id
+    WHERE t.due_date = :today AND t.status = '${TaskStatusCode.ACTIVE}'
+    ORDER BY t.created_at DESC, t.id DESC
+        """,
+    )
+    fun observeToday(today: String): Flow<List<TaskListRow>>
+
     /**
      * Наблюдает за задачей для экрана деталей вместе с проектом, подзадачами и тегами.
      *
