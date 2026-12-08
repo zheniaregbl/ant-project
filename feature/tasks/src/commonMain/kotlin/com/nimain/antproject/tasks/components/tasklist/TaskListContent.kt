@@ -48,7 +48,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
 import com.nimain.antproject.tasks.components.taskActions
-import com.nimain.antproject.tasks.inbox.mapper.toRowModel
+import com.nimain.antproject.tasks.mapper.toRowModel
 import com.nimain.antproject.tasks.time.LocalCurrentDate
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
