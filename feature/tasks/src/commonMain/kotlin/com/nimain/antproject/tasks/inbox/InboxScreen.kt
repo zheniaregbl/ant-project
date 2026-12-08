@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,8 @@ import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
 import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.inbox.mapper.toRowModel
+import com.nimain.antproject.tasks.time.LocalCurrentDate
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -269,7 +272,7 @@ private fun TaskList(
                                 ),
                             fadeOutSpec = tween(durationMillis = ITEM_FADE_OUT_DURATION_MILLIS),
                         ),
-                model = item.toRowModel(),
+                model = item.toRowModel(today = LocalCurrentDate.current),
                 onClick = { onTaskClick(item.id) },
                 onLongClick = { onLongClickTask(item.id) },
                 onCheckedChange = { onComplete(item.id) },
@@ -280,30 +283,34 @@ private fun TaskList(
 
 @Composable
 private fun InboxScreenCatalog() {
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) {
-        InboxContent(
-            state =
-                InboxUiState.Content(
-                    listOf(
-                        TaskListItem(
-                            id = TaskId("task-1"),
-                            title = "Задача 1",
-                            projectName = null,
-                            isRecurring = false,
-                            status = TaskListItemStatus.Active,
-                            priority = Priority.None,
-                            doneSubtasks = 0,
-                            totalSubtasks = 0,
-                            tags = emptyList(),
-                            dueDate = null,
-                            dueTime = null,
+    CompositionLocalProvider(
+        LocalCurrentDate provides LocalDate(2026, 12, 7),
+    ) {
+        Scaffold(containerColor = MaterialTheme.colorScheme.background) {
+            InboxContent(
+                state =
+                    InboxUiState.Content(
+                        listOf(
+                            TaskListItem(
+                                id = TaskId("task-1"),
+                                title = "Задача 1",
+                                projectName = null,
+                                isRecurring = false,
+                                status = TaskListItemStatus.Active,
+                                priority = Priority.None,
+                                doneSubtasks = 0,
+                                totalSubtasks = 0,
+                                tags = emptyList(),
+                                dueDate = null,
+                                dueTime = null,
+                            ),
                         ),
                     ),
-                ),
-            onAction = {},
-            onTaskClick = {},
-            modifier = Modifier.fillMaxSize(),
-        )
+                onAction = {},
+                onTaskClick = {},
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 

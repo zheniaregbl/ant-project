@@ -23,6 +23,7 @@ import com.nimain.antproject.tasks.TaskListFilter
 import com.nimain.antproject.tasks.TaskListScreen
 import com.nimain.antproject.tasks.detail.DetailScreen
 import com.nimain.antproject.tasks.inbox.InboxScreen
+import com.nimain.antproject.tasks.time.ProvideCurrentDate
 
 private const val TAB_FADE_DURATION_MS = 200
 
@@ -56,10 +57,13 @@ fun NavGraphBuilder.tasksGraph(navController: NavController) {
             popExitTransition = tabExit,
         ) { entry ->
             val navActions = rememberNavActions(navController, entry)
-            InboxScreen(
-                modifier = Modifier.fillMaxSize(),
-                navigateToDetails = { navActions.to(TaskDetail(it.value)) },
-            )
+
+            ProvideCurrentDate {
+                InboxScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    navigateToDetails = { navActions.to(TaskDetail(it.value)) },
+                )
+            }
         }
 
         composable<Today>(
