@@ -10,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -45,7 +47,7 @@ val topLevelRoutes =
 
 @Suppress("LongMethod")
 @Composable
-fun App() {
+fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
 
     val currentTab = appState.currentTopLevelRoute
@@ -57,13 +59,13 @@ fun App() {
             ThemeMode.Light -> false
             ThemeMode.Dark -> true
         }
-    val currentDarkTheme = rememberUpdatedState(darkTheme)
+    val currentDarkTheme by rememberUpdatedState(darkTheme)
     val themeController =
         remember(appState) {
             object : ThemeController {
                 override fun toggleTheme() {
                     appState.selectTheme(
-                        if (currentDarkTheme.value) {
+                        if (currentDarkTheme) {
                             ThemeMode.Light
                         } else {
                             ThemeMode.Dark
@@ -72,6 +74,11 @@ fun App() {
                 }
             }
         }
+
+    val notifyThemeChanged by rememberUpdatedState(onDarkThemeChanged)
+    LaunchedEffect(darkTheme) {
+        notifyThemeChanged(darkTheme)
+    }
 
     AntTheme(darkTheme = darkTheme) {
         Scaffold(
