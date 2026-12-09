@@ -16,6 +16,17 @@ import kotlinx.datetime.LocalDate
 
 internal class FakeTaskListRepository : TaskListRepository {
     private val inbox = MutableStateFlow<TasksResult?>(null)
+    private val tasksByDate = mutableMapOf<LocalDate, MutableStateFlow<TasksResult?>>()
+
+    fun emitTodayResult(
+        date: LocalDate,
+        result: TasksResult,
+    ) {
+        resultsFor(date).value = result
+    }
+
+    private fun resultsFor(date: LocalDate): MutableStateFlow<TasksResult?> =
+        tasksByDate.getOrPut(date) { MutableStateFlow(null) }
 
     fun emitInbox(tasks: List<TaskListItem>) {
         inbox.value = TasksResult.Success(tasks)
@@ -54,7 +65,7 @@ internal class FakeTaskListRepository : TaskListRepository {
 
     override fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult> = flowOf(TasksResult.Success(emptyList()))
 
-    override fun observeTodayTasks(today: LocalDate): Flow<TasksResult> = flowOf(TasksResult.Success(emptyList()))
+    override fun observeTodayTasks(today: LocalDate): Flow<TasksResult> = resultsFor(today).filterNotNull()
 
     override fun observeDateRangeTasks(
         fromDate: LocalDate,
