@@ -82,8 +82,9 @@ fun App() {
             }
         }
 
-        if (appState.isQuickAddOpen) {
+        appState.quickAddMode?.let { mode ->
             QuickAddSheet(
+                mode = mode,
                 onDismiss = appState::closeQuickAdd,
                 onComplete = { appState.closeQuickAdd() },
             )

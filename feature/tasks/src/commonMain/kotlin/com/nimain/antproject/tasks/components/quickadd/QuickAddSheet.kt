@@ -29,6 +29,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun QuickAddSheet(
+    mode: QuickAddMode,
     onDismiss: () -> Unit,
     onComplete: (taskId: TaskId) -> Unit,
     modifier: Modifier = Modifier,
@@ -59,7 +60,7 @@ fun QuickAddSheet(
             titleState = viewModel.title,
             canSubmit = viewModel.canSubmit,
             isFailed = viewModel.status == SubmitStatus.Failed,
-            onSubmit = viewModel::onSubmit,
+            onSubmit = { viewModel.onSubmit(mode) },
         )
     }
 }

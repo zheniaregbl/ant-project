@@ -4,10 +4,10 @@ import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
-import com.nimain.antproject.feature.tasks.fake.FakeTaskListRepository
-import com.nimain.antproject.feature.tasks.fake.FakeTaskRepository
-import com.nimain.antproject.tasks.inbox.InboxAction
-import com.nimain.antproject.tasks.inbox.InboxUiState
+import com.nimain.antproject.feature.tasks.fake.repository.FakeTaskListRepository
+import com.nimain.antproject.feature.tasks.fake.repository.FakeTaskRepository
+import com.nimain.antproject.tasks.components.tasklist.TaskListAction
+import com.nimain.antproject.tasks.components.tasklist.TaskListUiState
 import com.nimain.antproject.tasks.inbox.InboxViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +53,7 @@ class InboxViewModelTest {
         return viewModel
     }
 
-    private fun InboxViewModel.content(): List<TaskListItem> = assertIs<InboxUiState.Content>(uiState.value).tasks
+    private fun InboxViewModel.content(): List<TaskListItem> = assertIs<TaskListUiState.Content>(uiState.value).tasks
 
     private fun TestScope.waitForCompletedTaskRemoval() {
         advanceTimeBy(1_000.milliseconds)
@@ -65,7 +65,7 @@ class InboxViewModelTest {
         runTest {
             val viewModel = createViewModel()
 
-            assertIs<InboxUiState.Loading>(viewModel.uiState.value)
+            assertIs<TaskListUiState.Loading>(viewModel.uiState.value)
         }
 
     @Test
@@ -75,7 +75,7 @@ class InboxViewModelTest {
 
             taskList.emitInbox(emptyList())
 
-            assertIs<InboxUiState.Empty>(viewModel.uiState.value)
+            assertIs<TaskListUiState.Empty>(viewModel.uiState.value)
         }
 
     @Test
@@ -95,7 +95,7 @@ class InboxViewModelTest {
 
             taskList.emitInboxFailure()
 
-            assertIs<InboxUiState.Error>(viewModel.uiState.value)
+            assertIs<TaskListUiState.Error>(viewModel.uiState.value)
         }
 
     @Test
@@ -105,7 +105,7 @@ class InboxViewModelTest {
             val viewModel = createViewModel()
             taskList.emitInbox(listOf(task))
 
-            viewModel.onAction(InboxAction.TaskChecked(task.id))
+            viewModel.onAction(TaskListAction.TaskChecked(task.id))
 
             assertEquals(listOf(task.id), tasks.completedIds)
             assertEquals(TaskListItemStatus.Done, taskList.findTask(task.id)?.status)
@@ -120,7 +120,7 @@ class InboxViewModelTest {
             val viewModel = createViewModel()
             taskList.emitInbox(listOf(a, b, c))
 
-            viewModel.onAction(InboxAction.TaskChecked(b.id))
+            viewModel.onAction(TaskListAction.TaskChecked(b.id))
 
             val during = viewModel.content()
             assertEquals(listOf(a.id, b.id, c.id), during.map { it.id })
@@ -138,13 +138,13 @@ class InboxViewModelTest {
             val viewModel = createViewModel()
             taskList.emitInbox(listOf(task))
 
-            viewModel.onAction(InboxAction.TaskChecked(task.id))
+            viewModel.onAction(TaskListAction.TaskChecked(task.id))
 
             assertEquals(listOf(task.id), viewModel.content().map { it.id })
 
             waitForCompletedTaskRemoval()
 
-            assertIs<InboxUiState.Empty>(viewModel.uiState.value)
+            assertIs<TaskListUiState.Empty>(viewModel.uiState.value)
         }
 
     @Test
@@ -154,8 +154,8 @@ class InboxViewModelTest {
             val viewModel = createViewModel()
             taskList.emitInbox(listOf(task))
 
-            viewModel.onAction(InboxAction.TaskChecked(task.id))
-            viewModel.onAction(InboxAction.TaskChecked(task.id))
+            viewModel.onAction(TaskListAction.TaskChecked(task.id))
+            viewModel.onAction(TaskListAction.TaskChecked(task.id))
 
             assertEquals(listOf(task.id), tasks.completedIds)
         }
@@ -166,7 +166,7 @@ class InboxViewModelTest {
             val viewModel = createViewModel()
             taskList.emitInbox(listOf(listItem("A")))
 
-            viewModel.onAction(InboxAction.TaskChecked(TaskId("unknown")))
+            viewModel.onAction(TaskListAction.TaskChecked(TaskId("unknown")))
 
             assertTrue(tasks.completedIds.isEmpty())
         }
@@ -178,11 +178,11 @@ class InboxViewModelTest {
             val viewModel = createViewModel()
             taskList.emitInbox(listOf(task))
 
-            viewModel.onAction(InboxAction.DeleteTaskConfirmed(task.id))
+            viewModel.onAction(TaskListAction.DeleteTaskConfirmed(task.id))
 
             assertEquals(listOf(task.id), tasks.removedIds)
             assertNull(taskList.findTask(task.id))
-            assertIs<InboxUiState.Empty>(viewModel.uiState.value)
+            assertIs<TaskListUiState.Empty>(viewModel.uiState.value)
         }
 }
 

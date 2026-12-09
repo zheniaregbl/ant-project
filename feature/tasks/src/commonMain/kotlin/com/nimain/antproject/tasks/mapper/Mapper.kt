@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.inbox.mapper
+package com.nimain.antproject.tasks.mapper
 
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowDue
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowDueStatus

@@ -8,6 +8,8 @@ import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.core.domain.tasks.repository.TaskListRepository
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.TasksResult
+import com.nimain.antproject.tasks.components.tasklist.TaskListAction
+import com.nimain.antproject.tasks.components.tasklist.TaskListUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,14 +25,14 @@ internal class InboxViewModel(
     private val taskRepository: TaskRepository,
 ) : ViewModel() {
     private val completedTasksMap = MutableStateFlow<Map<TaskId, Pair<TaskListItem, Int>>>(mapOf())
-    val uiState: StateFlow<InboxUiState> =
+    val uiState: StateFlow<TaskListUiState> =
         taskListRepository
             .observeInboxTasks()
             .combine(completedTasksMap) { inbox, completed ->
                 when (inbox) {
                     is TasksResult.Success ->
                         if (inbox.tasks.isEmpty() && completed.isEmpty()) {
-                            InboxUiState.Empty
+                            TaskListUiState.Empty
                         } else {
                             val inboxTasks =
                                 inbox.tasks
@@ -48,16 +50,16 @@ internal class InboxViewModel(
                                 }
                             }
 
-                            InboxUiState.Content(inboxTasks)
+                            TaskListUiState.Content(inboxTasks)
                         }
-                    TasksResult.Failure -> InboxUiState.Error
+                    TasksResult.Failure -> TaskListUiState.Error
                 }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), InboxUiState.Loading)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), TaskListUiState.Loading)
 
-    fun onAction(action: InboxAction) {
+    fun onAction(action: TaskListAction) {
         when (action) {
-            is InboxAction.DeleteTaskConfirmed -> deleteTask(action.taskId)
-            is InboxAction.TaskChecked -> completeTask(action.taskId)
+            is TaskListAction.DeleteTaskConfirmed -> deleteTask(action.taskId)
+            is TaskListAction.TaskChecked -> completeTask(action.taskId)
         }
     }
 
@@ -71,7 +73,7 @@ internal class InboxViewModel(
         if (taskId in completedTasksMap.value) return
 
         val (index, item) =
-            (uiState.value as? InboxUiState.Content)
+            (uiState.value as? TaskListUiState.Content)
                 ?.tasks
                 ?.withIndex()
                 ?.firstOrNull { it.value.id == taskId }

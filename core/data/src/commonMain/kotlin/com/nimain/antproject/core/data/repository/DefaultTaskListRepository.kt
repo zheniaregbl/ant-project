@@ -5,7 +5,6 @@ import com.nimain.antproject.core.data.mapper.toListItem
 import com.nimain.antproject.core.database.dao.TaskDao
 import com.nimain.antproject.core.database.model.TaskListRow
 import com.nimain.antproject.core.domain.projects.model.ProjectId
-import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.repository.TaskListRepository
 import com.nimain.antproject.core.domain.tasks.result.TasksResult
 import kotlinx.coroutines.flow.Flow
@@ -25,18 +24,23 @@ internal class DefaultTaskListRepository(
                 if (e is SQLiteException) emit(TasksResult.Failure) else throw e
             }
 
-    override fun observeProjectTasks(projectId: ProjectId): Flow<List<TaskListItem>> {
+    override fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult> {
         TODO("Not yet implemented")
     }
 
-    override fun observeTodayTasks(today: LocalDate): Flow<List<TaskListItem>> {
-        TODO("Not yet implemented")
-    }
+    override fun observeTodayTasks(today: LocalDate): Flow<TasksResult> =
+        taskDao
+            .observeToday(today.toString())
+            .map<List<TaskListRow>, TasksResult> { rows ->
+                TasksResult.Success(rows.map(TaskListRow::toListItem))
+            }.catch { e ->
+                if (e is SQLiteException) emit(TasksResult.Failure) else throw e
+            }
 
     override fun observeDateRangeTasks(
         fromDate: LocalDate,
         toDate: LocalDate,
-    ): Flow<List<TaskListItem>> {
+    ): Flow<TasksResult> {
         TODO("Not yet implemented")
     }
 }
