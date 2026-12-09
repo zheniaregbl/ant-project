@@ -1,5 +1,6 @@
 package com.nimain.antproject
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import com.nimain.antproject.core.designsystem.components.layout.LocalBottomBarP
 import com.nimain.antproject.core.designsystem.components.navbar.AntNavBar
 import com.nimain.antproject.core.designsystem.components.navbar.AntNavBarItem
 import com.nimain.antproject.core.designsystem.theme.AntTheme
+import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
 import com.nimain.antproject.tasks.navigation.Inbox
@@ -41,8 +43,15 @@ val topLevelRoutes =
 fun App() {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
     val currentTab = appState.currentTopLevelRoute
+    val darkTheme =
+        when (appState.themeMode) {
+            null -> return
+            ThemeMode.System -> isSystemInDarkTheme()
+            ThemeMode.Light -> false
+            ThemeMode.Dark -> true
+        }
 
-    AntTheme(darkTheme = false) {
+    AntTheme(darkTheme = darkTheme) {
         Scaffold(
             bottomBar = {
                 if (appState.showBottomBar) {
