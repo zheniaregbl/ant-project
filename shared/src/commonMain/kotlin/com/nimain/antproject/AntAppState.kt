@@ -7,6 +7,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -86,8 +88,26 @@ fun rememberAntAppState(
     topLevelRoutes: List<TopLevelRoute>,
     navController: NavHostController = rememberNavController(),
 ): AntAppState {
-    val quickAddMode = remember { mutableStateOf<QuickAddMode?>(null) }
+    val quickAddMode = rememberSaveable(stateSaver = quickAddModeSaver) { mutableStateOf(null) }
     return remember(navController, topLevelRoutes, quickAddMode) {
         AntAppState(navController, topLevelRoutes, quickAddMode)
     }
 }
+
+private val quickAddModeSaver =
+    Saver<QuickAddMode?, String>(
+        save = { mode ->
+            when (mode) {
+                null -> "closed"
+                QuickAddMode.Inbox -> "inbox"
+                QuickAddMode.Today -> "today"
+            }
+        },
+        restore = { savedMode ->
+            when (savedMode) {
+                "inbox" -> QuickAddMode.Inbox
+                "today" -> QuickAddMode.Today
+                else -> null
+            }
+        },
+    )
