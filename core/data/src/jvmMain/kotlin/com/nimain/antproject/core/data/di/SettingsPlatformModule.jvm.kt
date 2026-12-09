@@ -2,6 +2,7 @@ package com.nimain.antproject.core.data.di
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.nimain.antproject.core.data.settings.SETTINGS_FILE_NAME
 import com.nimain.antproject.core.data.settings.createSettingsDataStore
 import okio.Path.Companion.toPath
 import org.koin.dsl.module
@@ -10,7 +11,7 @@ import java.io.File
 internal actual val settingsPlatformModule =
     module {
         single<DataStore<Preferences>> {
-            createSettingsDataStore { appDataDir().absolutePath.toPath() }
+            createSettingsDataStore { appDataDir().resolve(SETTINGS_FILE_NAME).absolutePath.toPath() }
         }
     }
 
