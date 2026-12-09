@@ -19,7 +19,10 @@ import kotlin.time.Clock
 
 val dataModule =
     module {
-        includes(databaseModule)
+        includes(
+            databaseModule,
+            settingsPlatformModule,
+        )
 
         single { AppCoroutineScope() }
         single<Clock> { Clock.System }

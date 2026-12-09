@@ -9,5 +9,6 @@ kotlin {
         implementation(project(":core:database"))
         api(libs.room.runtime)
         implementation(libs.sqlite.bundled)
+        implementation(libs.datastore.preferences.core)
     }
 }
