@@ -1,4 +1,4 @@
-package com.nimain.antproject.feature.tasks.fake
+package com.nimain.antproject.feature.tasks.fake.repository
 
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.tags.TagId

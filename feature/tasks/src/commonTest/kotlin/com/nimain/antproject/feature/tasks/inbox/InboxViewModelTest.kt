@@ -4,8 +4,8 @@ import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
-import com.nimain.antproject.feature.tasks.fake.FakeTaskListRepository
-import com.nimain.antproject.feature.tasks.fake.FakeTaskRepository
+import com.nimain.antproject.feature.tasks.fake.repository.FakeTaskListRepository
+import com.nimain.antproject.feature.tasks.fake.repository.FakeTaskRepository
 import com.nimain.antproject.tasks.components.tasklist.TaskListAction
 import com.nimain.antproject.tasks.components.tasklist.TaskListUiState
 import com.nimain.antproject.tasks.inbox.InboxViewModel
