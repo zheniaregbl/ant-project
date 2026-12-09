@@ -10,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,6 +24,8 @@ import com.nimain.antproject.core.designsystem.components.layout.LocalBottomBarP
 import com.nimain.antproject.core.designsystem.components.navbar.AntNavBar
 import com.nimain.antproject.core.designsystem.components.navbar.AntNavBarItem
 import com.nimain.antproject.core.designsystem.theme.AntTheme
+import com.nimain.antproject.core.designsystem.theme.LocalThemeController
+import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
@@ -39,16 +43,34 @@ val topLevelRoutes =
         TopLevelRoute(Res.drawable.summary_svg, "Проекты", Projects),
     )
 
+@Suppress("LongMethod")
 @Composable
 fun App() {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
+
     val currentTab = appState.currentTopLevelRoute
+
     val darkTheme =
         when (appState.themeMode) {
             null -> return
             ThemeMode.System -> isSystemInDarkTheme()
             ThemeMode.Light -> false
             ThemeMode.Dark -> true
+        }
+    val currentDarkTheme = rememberUpdatedState(darkTheme)
+    val themeController =
+        remember(appState) {
+            object : ThemeController {
+                override fun toggleTheme() {
+                    appState.selectTheme(
+                        if (currentDarkTheme.value) {
+                            ThemeMode.Light
+                        } else {
+                            ThemeMode.Dark
+                        },
+                    )
+                }
+            }
         }
 
     AntTheme(darkTheme = darkTheme) {
@@ -81,7 +103,10 @@ fun App() {
             },
             containerColor = MaterialTheme.colorScheme.background,
         ) { innerPadding ->
-            CompositionLocalProvider(LocalBottomBarPadding provides innerPadding.calculateBottomPadding()) {
+            CompositionLocalProvider(
+                LocalBottomBarPadding provides innerPadding.calculateBottomPadding(),
+                LocalThemeController provides themeController,
+            ) {
                 NavHost(
                     navController = appState.navController,
                     startDestination = TasksGraph,

@@ -42,6 +42,8 @@ import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyStat
 import com.nimain.antproject.core.designsystem.components.layout.loading.LoadingStateLayout
 import com.nimain.antproject.core.designsystem.components.taskrow.TaskRow
 import com.nimain.antproject.core.designsystem.theme.AntTheme
+import com.nimain.antproject.core.designsystem.theme.LocalThemeController
+import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
@@ -119,6 +121,7 @@ private fun HeaderSection(
     state: TaskListUiState,
     modifier: Modifier = Modifier,
 ) {
+    val themeController = LocalThemeController.current
     Row(
         modifier =
             modifier
@@ -136,8 +139,8 @@ private fun HeaderSection(
         if (countText != null) AntCaption(text = countText) else Spacer(Modifier)
         AntIconButton(
             icon = painterResource(Res.drawable.moon_svg),
-            contentDescription = "",
-            onClick = {},
+            contentDescription = "Переключить тему",
+            onClick = themeController::toggleTheme,
         )
     }
 }
@@ -243,10 +246,15 @@ private fun TaskList(
     }
 }
 
+private object PreviewThemeController : ThemeController {
+    override fun toggleTheme() = Unit
+}
+
 @Composable
 private fun TaskListScreenCatalog() {
     CompositionLocalProvider(
         LocalCurrentDate provides LocalDate(2026, 12, 7),
+        LocalThemeController provides PreviewThemeController,
     ) {
         Scaffold(containerColor = MaterialTheme.colorScheme.background) {
             TaskListContent(
