@@ -5,9 +5,11 @@ import com.nimain.antproject.core.data.repository.DefaultProjectRepository
 import com.nimain.antproject.core.data.repository.DefaultTagRepository
 import com.nimain.antproject.core.data.repository.DefaultTaskListRepository
 import com.nimain.antproject.core.data.repository.DefaultTaskRepository
+import com.nimain.antproject.core.data.repository.DefaultThemeSettingsRepository
 import com.nimain.antproject.core.data.time.SystemCurrentDateProvider
 import com.nimain.antproject.core.database.di.databaseModule
 import com.nimain.antproject.core.domain.projects.ProjectRepository
+import com.nimain.antproject.core.domain.settings.ThemeSettingsRepository
 import com.nimain.antproject.core.domain.tags.TagRepository
 import com.nimain.antproject.core.domain.tasks.repository.TaskListRepository
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
@@ -28,6 +30,8 @@ val dataModule =
         single<Clock> { Clock.System }
 
         singleOf(::SystemCurrentDateProvider) bind CurrentDateProvider::class
+
+        singleOf(::DefaultThemeSettingsRepository) bind ThemeSettingsRepository::class
 
         singleOf(::DefaultTaskRepository) bind TaskRepository::class
         singleOf(::DefaultTaskListRepository) bind TaskListRepository::class
