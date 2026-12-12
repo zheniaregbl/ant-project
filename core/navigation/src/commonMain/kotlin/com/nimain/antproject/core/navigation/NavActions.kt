@@ -21,7 +21,10 @@ class NavActions(
     fun toTab(route: Any) {
         if (!canNavigate) return
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id)
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            restoreState = true
             launchSingleTop = true
         }
     }
