@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.detail
+package com.nimain.antproject.tasks.screen.detail
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -49,13 +49,13 @@ import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.TaskActionsSheet
 import com.nimain.antproject.tasks.components.duepick.DuePickSheet
 import com.nimain.antproject.tasks.components.taskActions
-import com.nimain.antproject.tasks.detail.components.PrioritySelector
-import com.nimain.antproject.tasks.detail.components.SubtaskActionsMenu
-import com.nimain.antproject.tasks.detail.components.SubtaskEditorSheet
-import com.nimain.antproject.tasks.detail.components.SubtaskList
-import com.nimain.antproject.tasks.detail.components.SubtaskTitleMode
-import com.nimain.antproject.tasks.detail.components.TaskDetailSection
-import com.nimain.antproject.tasks.detail.components.color
+import com.nimain.antproject.tasks.screen.detail.components.PrioritySelector
+import com.nimain.antproject.tasks.screen.detail.components.SubtaskActionsMenu
+import com.nimain.antproject.tasks.screen.detail.components.SubtaskEditorSheet
+import com.nimain.antproject.tasks.screen.detail.components.SubtaskList
+import com.nimain.antproject.tasks.screen.detail.components.SubtaskTitleMode
+import com.nimain.antproject.tasks.screen.detail.components.TaskDetailSection
+import com.nimain.antproject.tasks.screen.detail.components.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
@@ -207,9 +207,18 @@ private fun Editor(
                         .padding(top = 22.dp),
                 canEdit = canEdit,
                 subtasks = state.taskDetail.subtasks,
-                onAddSubtask = { subtaskTitleMode = SubtaskTitleMode.Add },
+                onAddSubtask = {
+                    subtaskTitleMode =
+                        SubtaskTitleMode.Add
+                },
                 onLongClickSubtask = { menuSubtaskId = it },
-                onSubtaskCheckedChanged = { subtaskId -> onAction(DetailAction.SubtaskToggled(subtaskId)) },
+                onSubtaskCheckedChanged = { subtaskId ->
+                    onAction(
+                        DetailAction.SubtaskToggled(
+                            subtaskId,
+                        ),
+                    )
+                },
             )
         }
         item {
@@ -220,7 +229,13 @@ private fun Editor(
                         .padding(horizontal = AntTheme.spacing.screenHorizontal),
                 selected = state.taskDetail.priority,
                 canEdit = canEdit,
-                onSelect = { onAction(DetailAction.PriorityChanged(it)) },
+                onSelect = {
+                    onAction(
+                        DetailAction.PriorityChanged(
+                            it,
+                        ),
+                    )
+                },
             )
         }
     }
@@ -231,8 +246,19 @@ private fun Editor(
         SubtaskActionsMenu(
             title = menuSubtask.title,
             canEdit = !menuSubtask.isDone,
-            onRename = { subtaskTitleMode = SubtaskTitleMode.Rename(menuSubtask.id) },
-            onDeleteConfirm = { onAction(DetailAction.SubtaskDeleted(menuSubtask.id)) },
+            onRename = {
+                subtaskTitleMode =
+                    SubtaskTitleMode.Rename(
+                        menuSubtask.id,
+                    )
+            },
+            onDeleteConfirm = {
+                onAction(
+                    DetailAction.SubtaskDeleted(
+                        menuSubtask.id,
+                    ),
+                )
+            },
             onDismiss = { menuSubtaskId = null },
         )
     }
@@ -241,9 +267,25 @@ private fun Editor(
         SubtaskEditorSheet(
             mode = subtaskTitleMode,
             subtasks = state.taskDetail.subtasks,
-            onAdd = { title -> onAction(DetailAction.SubtaskCreated(title)) },
-            onRename = { id, title -> onAction(DetailAction.SubtaskRenamed(id, title)) },
-            onDismiss = { subtaskTitleMode = SubtaskTitleMode.Closed },
+            onAdd = { title ->
+                onAction(
+                    DetailAction.SubtaskCreated(
+                        title,
+                    ),
+                )
+            },
+            onRename = { id, title ->
+                onAction(
+                    DetailAction.SubtaskRenamed(
+                        id,
+                        title,
+                    ),
+                )
+            },
+            onDismiss = {
+                subtaskTitleMode =
+                    SubtaskTitleMode.Closed
+            },
         )
     }
 

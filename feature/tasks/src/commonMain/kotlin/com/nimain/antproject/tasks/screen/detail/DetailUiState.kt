@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.detail
+package com.nimain.antproject.tasks.screen.detail
 
 import com.nimain.antproject.core.domain.projects.model.ProjectListItem
 import com.nimain.antproject.core.domain.tags.TagItem

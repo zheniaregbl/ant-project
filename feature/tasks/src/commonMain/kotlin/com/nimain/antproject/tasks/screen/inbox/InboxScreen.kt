@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.today
+package com.nimain.antproject.tasks.screen.inbox
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,18 +10,18 @@ import com.nimain.antproject.tasks.components.tasklist.TaskListContent
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun TodayScreen(
+internal fun InboxScreen(
     navigateToDetails: (TaskId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel = koinViewModel<TodayViewModel>()
+    val viewModel = koinViewModel<InboxViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     TaskListContent(
         state = state,
-        title = "Сегодня",
-        emptyIllustration = EmptyIllustration.Today,
-        emptyText = "На сегодня всё",
+        title = "Входящие",
+        emptyIllustration = EmptyIllustration.Inbox,
+        emptyText = "Входящие разобраны",
         onAction = viewModel::onAction,
         onTaskClick = navigateToDetails,
         modifier = modifier,

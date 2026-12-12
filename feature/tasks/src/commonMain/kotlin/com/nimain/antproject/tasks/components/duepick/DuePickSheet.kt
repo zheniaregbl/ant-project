@@ -46,8 +46,8 @@ import com.nimain.antproject.core.designsystem.components.bottomsheet.AntBottomS
 import com.nimain.antproject.core.designsystem.components.button.AntButton
 import com.nimain.antproject.core.designsystem.components.button.AntButtonVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.tasks.detail.util.formatDueDayMonth
-import com.nimain.antproject.tasks.detail.util.formatRelativeDueDate
+import com.nimain.antproject.tasks.screen.detail.util.formatDueDayMonth
+import com.nimain.antproject.tasks.screen.detail.util.formatRelativeDueDate
 import dev.darkokoa.datetimewheelpicker.WheelTimePicker
 import dev.darkokoa.datetimewheelpicker.core.WheelPickerDefaults
 import dev.darkokoa.datetimewheelpicker.core.WheelRows
@@ -276,12 +276,20 @@ private fun DateRow(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         DueOptionRow(
-            title = formatRelativeDueDate(date, today),
+            title =
+                formatRelativeDueDate(
+                    date,
+                    today,
+                ),
             isSelected = isSelected,
             onClick = onClick,
             trailingContent = {
                 Text(
-                    text = formatDueDayMonth(date, today),
+                    text =
+                        formatDueDayMonth(
+                            date,
+                            today,
+                        ),
                     style = AntTheme.typography.meta.copy(fontSize = 12.sp),
                     color =
                         if (isSelected) {

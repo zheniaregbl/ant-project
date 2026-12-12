@@ -8,7 +8,7 @@ import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowSubtask
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
-import com.nimain.antproject.tasks.detail.util.formatDueDateLabel
+import com.nimain.antproject.tasks.screen.detail.util.formatDueDateLabel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone

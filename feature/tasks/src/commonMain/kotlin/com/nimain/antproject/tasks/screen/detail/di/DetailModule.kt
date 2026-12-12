@@ -1,6 +1,6 @@
-package com.nimain.antproject.tasks.detail.di
+package com.nimain.antproject.tasks.screen.detail.di
 
-import com.nimain.antproject.tasks.detail.DetailViewModel
+import com.nimain.antproject.tasks.screen.detail.DetailViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 

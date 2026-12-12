@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.inbox
+package com.nimain.antproject.tasks.screen.inbox
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

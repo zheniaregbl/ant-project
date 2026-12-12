@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.detail
+package com.nimain.antproject.tasks.screen.detail
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd

@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.detail.util
+package com.nimain.antproject.tasks.screen.detail.util
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

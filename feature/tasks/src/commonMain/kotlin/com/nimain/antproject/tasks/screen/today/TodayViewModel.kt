@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.today
+package com.nimain.antproject.tasks.screen.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.detail.components
+package com.nimain.antproject.tasks.screen.detail.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.tasks.detail.util.formatDueDateLabel
+import com.nimain.antproject.tasks.screen.detail.util.formatDueDateLabel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
