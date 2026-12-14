@@ -257,7 +257,7 @@ private object PreviewThemeController : ThemeController {
 }
 
 @Composable
-private fun TaskListScreenCatalog() {
+private fun TaskListContentCatalog() {
     CompositionLocalProvider(
         LocalCurrentDate provides LocalDate(2026, 12, 7),
         LocalThemeController provides PreviewThemeController,
@@ -296,11 +296,11 @@ private fun TaskListScreenCatalog() {
 @Preview
 @Composable
 private fun TaskListContentLightPreview() {
-    AntTheme(darkTheme = false) { TaskListScreenCatalog() }
+    AntTheme(darkTheme = false) { TaskListContentCatalog() }
 }
 
 @Preview
 @Composable
 private fun TaskListContentDarkPreview() {
-    AntTheme(darkTheme = true) { TaskListScreenCatalog() }
+    AntTheme(darkTheme = true) { TaskListContentCatalog() }
 }

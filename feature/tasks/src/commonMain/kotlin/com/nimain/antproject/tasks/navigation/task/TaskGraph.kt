@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.navigation
+package com.nimain.antproject.tasks.navigation.task
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
@@ -17,9 +17,8 @@ import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.navigation.rememberNavActions
-import com.nimain.antproject.tasks.ProjectListScreen
-import com.nimain.antproject.tasks.TaskListFilter
-import com.nimain.antproject.tasks.TaskListScreen
+import com.nimain.antproject.tasks.navigation.summary.Summary
+import com.nimain.antproject.tasks.navigation.summary.summaryGraph
 import com.nimain.antproject.tasks.screen.detail.DetailScreen
 import com.nimain.antproject.tasks.screen.inbox.InboxScreen
 import com.nimain.antproject.tasks.screen.today.TodayScreen
@@ -30,9 +29,9 @@ private const val TAB_FADE_DURATION_MS = 200
 private fun NavBackStackEntry.isTabRoot(): Boolean =
     destination.hasRoute<Inbox>() ||
         destination.hasRoute<Today>() ||
-        destination.hasRoute<Projects>()
+        destination.hasRoute<Summary>()
 
-private val tabEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition? = {
+internal val tabEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition? = {
     if (initialState.isTabRoot() && targetState.isTabRoot()) {
         fadeIn(tween(TAB_FADE_DURATION_MS))
     } else {
@@ -40,7 +39,7 @@ private val tabEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> En
     }
 }
 
-private val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition? = {
+internal val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition? = {
     if (initialState.isTabRoot() && targetState.isTabRoot()) {
         fadeOut(tween(TAB_FADE_DURATION_MS))
     } else {
@@ -48,7 +47,6 @@ private val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> Exi
     }
 }
 
-@Suppress("LongMethod")
 fun NavGraphBuilder.tasksGraph(navController: NavController) {
     navigation<TasksGraph>(startDestination = Inbox) {
         composable<Inbox>(
@@ -81,28 +79,8 @@ fun NavGraphBuilder.tasksGraph(navController: NavController) {
             }
         }
 
-        composable<Projects>(
-            enterTransition = tabEnter,
-            exitTransition = tabExit,
-            popEnterTransition = tabEnter,
-            popExitTransition = tabExit,
-        ) { entry ->
-            val navActions = rememberNavActions(navController, entry)
-            ProjectListScreen(
-                modifier = Modifier.fillMaxSize(),
-                onProjectClick = { navActions.to(ProjectTasks) },
-            )
-        }
+        summaryGraph(navController)
 
-        composable<ProjectTasks> { entry ->
-            val navActions = rememberNavActions(navController, entry)
-            TaskListScreen(
-                modifier = Modifier.fillMaxSize(),
-                filter = TaskListFilter.Project,
-                onTaskClick = { navActions.to(TaskDetail) },
-                onBack = { navActions.back() },
-            )
-        }
         composable<TaskDetail> { entry ->
             val navActions = rememberNavActions(navController, entry)
             val taskId = TaskId(entry.toRoute<TaskDetail>().taskId)

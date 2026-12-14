@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.navigation
+package com.nimain.antproject.tasks.navigation.task
 
 import kotlinx.serialization.Serializable
 
@@ -7,10 +7,6 @@ import kotlinx.serialization.Serializable
 @Serializable object Inbox
 
 @Serializable object Today
-
-@Serializable object Projects
-
-@Serializable object ProjectTasks
 
 @Serializable class TaskDetail(
     val taskId: String,

@@ -24,8 +24,8 @@ import com.nimain.antproject.core.domain.settings.ThemeSettingsRepository
 import com.nimain.antproject.core.navigation.NavActions
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddMode
-import com.nimain.antproject.tasks.navigation.TaskDetail
-import com.nimain.antproject.tasks.navigation.Today
+import com.nimain.antproject.tasks.navigation.task.TaskDetail
+import com.nimain.antproject.tasks.navigation.task.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject

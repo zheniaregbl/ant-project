@@ -31,18 +31,18 @@ import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
-import com.nimain.antproject.tasks.navigation.Inbox
-import com.nimain.antproject.tasks.navigation.Projects
-import com.nimain.antproject.tasks.navigation.TasksGraph
-import com.nimain.antproject.tasks.navigation.Today
-import com.nimain.antproject.tasks.navigation.tasksGraph
+import com.nimain.antproject.tasks.navigation.summary.SummaryGraph
+import com.nimain.antproject.tasks.navigation.task.Inbox
+import com.nimain.antproject.tasks.navigation.task.TasksGraph
+import com.nimain.antproject.tasks.navigation.task.Today
+import com.nimain.antproject.tasks.navigation.task.tasksGraph
 import org.jetbrains.compose.resources.painterResource
 
 val topLevelRoutes =
     listOf(
         TopLevelRoute(Res.drawable.inbox_svg, "Входящие", Inbox),
         TopLevelRoute(Res.drawable.scheduled_svg, "Запланировано", Today),
-        TopLevelRoute(Res.drawable.summary_svg, "Проекты", Projects),
+        TopLevelRoute(Res.drawable.summary_svg, "Обзор", SummaryGraph),
     )
 
 @Suppress("LongMethod")
