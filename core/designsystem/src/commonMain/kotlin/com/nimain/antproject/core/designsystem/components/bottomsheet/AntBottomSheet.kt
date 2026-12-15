@@ -39,24 +39,29 @@ private val DragHandleBottomPadding = 6.dp
 fun AntBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    canDismiss: Boolean = true,
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
+    val currentCanDismiss by rememberUpdatedState(canDismiss)
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            confirmValueChange = { it != SheetValue.Hidden || currentCanDismiss },
         )
     val scope = rememberCoroutineScope()
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
 
     val dismiss: () -> Unit = {
         scope.launch { sheetState.hide() }.invokeOnCompletion {
-            if (!sheetState.isVisible) currentOnDismissRequest()
+            if (currentCanDismiss && !sheetState.isVisible) currentOnDismissRequest()
         }
     }
 
     ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = {
+            if (currentCanDismiss) currentOnDismissRequest()
+        },
         modifier = modifier,
         sheetState = sheetState,
         shape = sheetShape(),

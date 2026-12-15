@@ -42,6 +42,10 @@ internal fun TitleInputSheet(
     onSubmit: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissOnSubmit: Boolean = true,
+    isSaving: Boolean = false,
+    isSaved: Boolean = false,
+    errorText: String? = null,
 ) {
     val title = rememberTextFieldState(initialText = initialTitle)
 
@@ -51,10 +55,15 @@ internal fun TitleInputSheet(
     AntBottomSheet(
         onDismissRequest = currentOnDismiss,
         modifier = modifier,
+        canDismiss = !isSaving,
     ) { dismiss ->
         val focusRequester = remember { FocusRequester() }
         val windowInfo = LocalWindowInfo.current
         val keyboardController = LocalSoftwareKeyboardController.current
+
+        LaunchedEffect(isSaved) {
+            if (isSaved) dismiss()
+        }
 
         LaunchedEffect(focusRequester, windowInfo) {
             // Ждём фокуса окна sheet, чтобы клавиатура открылась для его поля.
@@ -74,11 +83,13 @@ internal fun TitleInputSheet(
             submitLabel = submitLabel,
             placeholder = placeholder,
             titleModifier = Modifier.focusRequester(focusRequester),
+            enabled = !isSaving && !isSaved,
+            errorText = errorText,
             onSubmit = {
                 val name = title.text.toString().trim()
                 if (name.isNotEmpty()) {
                     currentOnSubmit(name)
-                    dismiss()
+                    if (dismissOnSubmit) dismiss()
                 }
             },
         )
@@ -94,6 +105,8 @@ private fun TitleInputSheetContent(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    errorText: String? = null,
 ) {
     Column(
         modifier = modifier,
@@ -111,6 +124,8 @@ private fun TitleInputSheetContent(
             state = title,
             placeholder = placeholder,
             variant = AntTextFieldVariant.Plain,
+            enabled = enabled,
+            errorText = errorText,
             textStyle =
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 17.sp,
@@ -122,7 +137,7 @@ private fun TitleInputSheetContent(
             text = submitLabel,
             onClick = onSubmit,
             size = AntButtonSize.Large,
-            enabled = title.text.isNotBlank(),
+            enabled = enabled && title.text.isNotBlank(),
         )
     }
 }
