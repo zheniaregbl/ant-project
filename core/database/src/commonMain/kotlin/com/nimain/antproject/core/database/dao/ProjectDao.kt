@@ -18,6 +18,9 @@ interface ProjectDao {
     @Delete
     suspend fun delete(project: ProjectEntity)
 
+    @Query("DELETE FROM project WHERE id = :id")
+    suspend fun deleteById(id: Uuid)
+
     @Query("SELECT EXISTS(SELECT 1 FROM project WHERE id = :id)")
     suspend fun exists(id: Uuid): Boolean
 

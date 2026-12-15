@@ -63,6 +63,6 @@ class DefaultProjectRepository(
     }
 
     override suspend fun removeProject(id: ProjectId) {
-        TODO("Not yet implemented")
+        projectDao.deleteById(id = id.toUuid())
     }
 }
