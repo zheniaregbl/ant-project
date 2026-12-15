@@ -3,6 +3,7 @@ package com.nimain.antproject.tasks.di
 import com.nimain.antproject.tasks.components.quickadd.QuickAddViewModel
 import com.nimain.antproject.tasks.screen.detail.DetailViewModel
 import com.nimain.antproject.tasks.screen.inbox.InboxViewModel
+import com.nimain.antproject.tasks.screen.projecttasks.ProjectTasksViewModel
 import com.nimain.antproject.tasks.screen.summary.SummaryViewModel
 import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorViewModel
 import com.nimain.antproject.tasks.screen.today.TodayViewModel
@@ -15,6 +16,7 @@ val tasksModule =
         viewModelOf(::TodayViewModel)
         viewModelOf(::SummaryViewModel)
         viewModelOf(::DetailViewModel)
+        viewModelOf(::ProjectTasksViewModel)
         viewModelOf(::QuickAddViewModel)
         viewModelOf(::ProjectEditorViewModel)
     }
