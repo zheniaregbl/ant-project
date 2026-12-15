@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.screen.detail.components
+package com.nimain.antproject.tasks.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,14 +31,14 @@ import com.nimain.antproject.core.designsystem.components.button.AntButtonSize
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextField
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextFieldVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import kotlinx.coroutines.flow.first
 
 @Composable
-internal fun SubtaskTitleSheet(
+internal fun TitleInputSheet(
     header: String,
     initialTitle: String,
     submitLabel: String,
+    placeholder: String,
     onSubmit: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -63,7 +63,7 @@ internal fun SubtaskTitleSheet(
             keyboardController?.show()
         }
 
-        SubtaskTitleSheetContent(
+        TitleInputSheetContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -72,6 +72,7 @@ internal fun SubtaskTitleSheet(
             header = header,
             title = title,
             submitLabel = submitLabel,
+            placeholder = placeholder,
             titleModifier = Modifier.focusRequester(focusRequester),
             onSubmit = {
                 val name = title.text.toString().trim()
@@ -84,21 +85,12 @@ internal fun SubtaskTitleSheet(
     }
 }
 
-internal sealed interface SubtaskTitleMode {
-    data object Closed : SubtaskTitleMode
-
-    data object Add : SubtaskTitleMode
-
-    data class Rename(
-        val id: SubtaskId,
-    ) : SubtaskTitleMode
-}
-
 @Composable
-private fun SubtaskTitleSheetContent(
+private fun TitleInputSheetContent(
     header: String,
     title: TextFieldState,
     submitLabel: String,
+    placeholder: String,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
@@ -117,7 +109,7 @@ private fun SubtaskTitleSheetContent(
         AntTextField(
             modifier = titleModifier.padding(vertical = 10.dp),
             state = title,
-            placeholder = "Название подзадачи",
+            placeholder = placeholder,
             variant = AntTextFieldVariant.Plain,
             textStyle =
                 MaterialTheme.typography.bodyLarge.copy(
@@ -136,12 +128,13 @@ private fun SubtaskTitleSheetContent(
 }
 
 @Composable
-private fun SubtaskTitleSheetContentCatalog() {
+private fun TitleInputSheetContentCatalog() {
     Surface(color = AntTheme.colors.bottomSheet) {
-        SubtaskTitleSheetContent(
-            header = "Добавление подзадачи",
+        TitleInputSheetContent(
+            header = "Добавление проекта",
             title = rememberTextFieldState(),
             submitLabel = "Добавить",
+            placeholder = "Название проекта",
             onSubmit = {},
             modifier =
                 Modifier
@@ -153,12 +146,12 @@ private fun SubtaskTitleSheetContentCatalog() {
 
 @Preview
 @Composable
-private fun SubtaskTitleSheetContentLightPreview() {
-    AntTheme(darkTheme = false) { SubtaskTitleSheetContentCatalog() }
+private fun TitleInputSheetContentLightPreview() {
+    AntTheme(darkTheme = false) { TitleInputSheetContentCatalog() }
 }
 
 @Preview
 @Composable
-private fun SubtaskTitleSheetContentDarkPreview() {
-    AntTheme(darkTheme = true) { SubtaskTitleSheetContentCatalog() }
+private fun TitleInputSheetContentDarkPreview() {
+    AntTheme(darkTheme = true) { TitleInputSheetContentCatalog() }
 }
