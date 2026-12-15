@@ -1,7 +1,7 @@
 package com.nimain.antproject.tasks.screen.detail.components
 
 import androidx.compose.runtime.Composable
-import com.nimain.antproject.tasks.components.TaskActionsSheet
+import com.nimain.antproject.tasks.components.ActionsSheet
 import com.nimain.antproject.tasks.components.subtaskActions
 
 @Composable
@@ -12,7 +12,7 @@ internal fun SubtaskActionsMenu(
     onDeleteConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    TaskActionsSheet(
+    ActionsSheet(
         title = title,
         actions =
             subtaskActions(

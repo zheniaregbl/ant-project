@@ -65,6 +65,30 @@ internal fun taskActions(
         ),
     )
 
+internal fun projectActions(
+    title: String,
+    onRename: () -> Unit,
+    onDeleteConfirm: () -> Unit,
+): List<SheetAction> =
+    listOf(
+        SheetAction(
+            id = "rename-project",
+            label = "Переименовать",
+            onClick = onRename,
+        ),
+        SheetAction(
+            id = "delete-project",
+            label = "Удалить",
+            destructive = true,
+            confirmation =
+                SheetActionConfirmation(
+                    title = "Удалить проект?",
+                    message = "«$title» будет удален вместе с задачами без возможности восстановления.",
+                ),
+            onClick = onDeleteConfirm,
+        ),
+    )
+
 internal fun subtaskActions(
     title: String,
     canEdit: Boolean,
@@ -101,7 +125,7 @@ internal fun subtaskActions(
 }
 
 @Composable
-internal fun TaskActionsSheet(
+internal fun ActionsSheet(
     title: String,
     actions: List<SheetAction>,
     onDismiss: () -> Unit,

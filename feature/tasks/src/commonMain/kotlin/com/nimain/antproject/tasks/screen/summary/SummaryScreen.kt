@@ -1,7 +1,7 @@
 package com.nimain.antproject.tasks.screen.summary
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +22,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,10 +46,13 @@ import com.nimain.antproject.core.designsystem.theme.LocalThemeController
 import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.projects.model.ProjectListItem
+import com.nimain.antproject.tasks.components.ActionsSheet
+import com.nimain.antproject.tasks.components.projectActions
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.LocalProjectEditorController
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorMode
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
-@Suppress("UnusedParameter")
 @Composable
 internal fun SummaryScreen(
     navigateToProject: (ProjectId) -> Unit,
@@ -59,12 +65,18 @@ internal fun SummaryScreen(
     SummaryContent(
         modifier = modifier,
         state = state,
+        navigateToProject = navigateToProject,
+        navigateToTags = navigateToTags,
+        onDeleteConfirm = { viewModel.onDeleteProjectConfirmed(it) },
     )
 }
 
 @Composable
 private fun SummaryContent(
     state: SummaryUiState,
+    navigateToProject: (ProjectId) -> Unit,
+    navigateToTags: () -> Unit,
+    onDeleteConfirm: (ProjectId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier) { padding ->
@@ -89,6 +101,9 @@ private fun SummaryContent(
                         .padding(horizontal = AntTheme.spacing.screenHorizontal)
                         .padding(top = 10.dp),
                 state = state,
+                navigateToProject = navigateToProject,
+                navigateToTags = navigateToTags,
+                onDeleteConfirm = onDeleteConfirm,
             )
         }
     }
@@ -126,8 +141,14 @@ private fun HeaderSection(
 @Composable
 private fun SummaryList(
     state: SummaryUiState,
+    navigateToProject: (ProjectId) -> Unit,
+    navigateToTags: () -> Unit,
+    onDeleteConfirm: (ProjectId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val editorController = LocalProjectEditorController.current
+    var menuProjectId by rememberSaveable { mutableStateOf<String?>(null) }
+
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -145,7 +166,7 @@ private fun SummaryList(
                         .background(color = MaterialTheme.colorScheme.surfaceContainerHigh),
                 title = "Теги",
                 count = state.tagCount,
-                onClick = {},
+                onClick = navigateToTags,
             )
         }
         item {
@@ -155,9 +176,25 @@ private fun SummaryList(
                         .padding(top = 18.dp)
                         .fillMaxWidth(),
                 projects = state.projects,
-                onProjectClick = {},
+                onProjectClick = navigateToProject,
+                onLongClickProject = { menuProjectId = it.value },
             )
         }
+    }
+
+    val menuProject = state.projects.find { it.id.value == menuProjectId }
+
+    if (menuProject != null) {
+        ActionsSheet(
+            title = menuProject.title,
+            actions =
+                projectActions(
+                    title = menuProject.title,
+                    onRename = { editorController.open(ProjectEditorMode.Rename(menuProject.id, menuProject.title)) },
+                    onDeleteConfirm = { onDeleteConfirm(menuProject.id) },
+                ),
+            onDismiss = { menuProjectId = null },
+        )
     }
 }
 
@@ -167,13 +204,16 @@ private fun SummaryRow(
     count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: () -> Unit = {},
 ) {
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(18.dp),
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ).padding(18.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -212,6 +252,7 @@ private fun SummaryRow(
 private fun ProjectList(
     projects: List<ProjectListItem>,
     onProjectClick: (ProjectId) -> Unit,
+    onLongClickProject: (ProjectId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -239,6 +280,7 @@ private fun ProjectList(
                         title = item.title,
                         count = item.activeTaskCount,
                         onClick = { onProjectClick(item.id) },
+                        onLongClick = { onLongClickProject(item.id) },
                     )
                     if (index < projects.lastIndex) {
                         Spacer(
@@ -302,6 +344,9 @@ private fun SummaryContentCatalog() {
                             ),
                         tagCount = 0,
                     ),
+                navigateToProject = {},
+                navigateToTags = {},
+                onDeleteConfirm = {},
             )
         }
     }

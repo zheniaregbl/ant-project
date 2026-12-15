@@ -50,7 +50,7 @@ import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
-import com.nimain.antproject.tasks.components.TaskActionsSheet
+import com.nimain.antproject.tasks.components.ActionsSheet
 import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.mapper.toRowModel
 import com.nimain.antproject.tasks.time.LocalCurrentDate
@@ -107,7 +107,7 @@ internal fun TaskListContent(
     val menuTask = tasks.find { it.id == menuTaskId }
 
     if (menuTask != null) {
-        TaskActionsSheet(
+        ActionsSheet(
             title = menuTask.title,
             actions =
                 taskActions(menuTask.title) {
