@@ -33,4 +33,18 @@ interface ProjectDao {
         """,
     )
     fun observeProjects(): Flow<List<ProjectListRow>>
+
+    @Query(
+        """
+        UPDATE project
+        SET title = :title, normalized_title = :normalizedTitle, updated_at = :now, is_dirty = 1
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateTitle(
+        id: Uuid,
+        title: String,
+        normalizedTitle: String,
+        now: Long,
+    ): Int
 }
