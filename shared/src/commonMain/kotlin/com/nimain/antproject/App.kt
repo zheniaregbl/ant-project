@@ -36,6 +36,10 @@ import com.nimain.antproject.tasks.navigation.task.Inbox
 import com.nimain.antproject.tasks.navigation.task.TasksGraph
 import com.nimain.antproject.tasks.navigation.task.Today
 import com.nimain.antproject.tasks.navigation.task.tasksGraph
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.LocalProjectEditorController
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorController
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorMode
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorSheet
 import org.jetbrains.compose.resources.painterResource
 
 val topLevelRoutes =
@@ -49,6 +53,7 @@ val topLevelRoutes =
 @Composable
 fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
+    val projectEditorController = remember { ProjectEditorController() }
 
     val currentTab = appState.currentTopLevelRoute
 
@@ -93,7 +98,13 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                         contentAlignment = Alignment.Center,
                     ) {
                         AntNavBar(
-                            onFabClick = appState::openQuickAdd,
+                            onFabClick = {
+                                if (currentTab?.route == SummaryGraph) {
+                                    projectEditorController.open(ProjectEditorMode.Create)
+                                } else {
+                                    appState.openQuickAdd()
+                                }
+                            },
                             tabs = {
                                 topLevelRoutes.forEach { tab ->
                                     AntNavBarItem(
@@ -113,6 +124,7 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
             CompositionLocalProvider(
                 LocalBottomBarPadding provides innerPadding.calculateBottomPadding(),
                 LocalThemeController provides themeController,
+                LocalProjectEditorController provides projectEditorController,
             ) {
                 NavHost(
                     navController = appState.navController,
@@ -121,6 +133,14 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                     sizeTransform = null,
                 ) { tasksGraph(appState.navController) }
             }
+        }
+
+        projectEditorController.mode?.let { mode ->
+            ProjectEditorSheet(
+                mode = mode,
+                onDismiss = projectEditorController::close,
+                onComplete = {},
+            )
         }
 
         appState.quickAddMode?.let { mode ->
