@@ -2,6 +2,7 @@ package com.nimain.antproject.core.data.repository
 
 import androidx.sqlite.SQLiteException
 import com.nimain.antproject.core.data.mapper.toListItem
+import com.nimain.antproject.core.data.mapper.toUuid
 import com.nimain.antproject.core.database.dao.TaskDao
 import com.nimain.antproject.core.database.model.TaskListRow
 import com.nimain.antproject.core.domain.projects.model.ProjectId
@@ -24,9 +25,14 @@ internal class DefaultTaskListRepository(
                 if (e is SQLiteException) emit(TasksResult.Failure) else throw e
             }
 
-    override fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult> {
-        TODO("Not yet implemented")
-    }
+    override fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult> =
+        taskDao
+            .observeByProject(projectId.toUuid())
+            .map<List<TaskListRow>, TasksResult> { rows ->
+                TasksResult.Success(rows.map(TaskListRow::toListItem))
+            }.catch { e ->
+                if (e is SQLiteException) emit(TasksResult.Failure) else throw e
+            }
 
     override fun observeTodayTasks(today: LocalDate): Flow<TasksResult> =
         taskDao

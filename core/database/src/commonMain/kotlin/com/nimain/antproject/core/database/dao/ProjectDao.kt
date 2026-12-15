@@ -37,6 +37,9 @@ interface ProjectDao {
     )
     fun observeProjects(): Flow<List<ProjectListRow>>
 
+    @Query("SELECT * FROM project WHERE id = :id")
+    fun observeProject(id: Uuid): Flow<ProjectEntity?>
+
     @Query(
         """
         UPDATE project

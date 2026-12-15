@@ -1,6 +1,7 @@
 package com.nimain.antproject.core.data.repository
 
 import com.nimain.antproject.core.data.mapper.toItem
+import com.nimain.antproject.core.data.mapper.toModel
 import com.nimain.antproject.core.data.mapper.toProjectId
 import com.nimain.antproject.core.data.mapper.toUuid
 import com.nimain.antproject.core.data.util.normalizedTitle
@@ -27,9 +28,8 @@ class DefaultProjectRepository(
     override fun observeProjects(): Flow<List<ProjectListItem>> =
         projectDao.observeProjects().map { list -> list.map { it.toItem() } }
 
-    override fun observeProject(id: ProjectId): Flow<Project?> {
-        TODO("Not yet implemented")
-    }
+    override fun observeProject(id: ProjectId): Flow<Project?> =
+        projectDao.observeProject(id.toUuid()).map { it?.toModel() }
 
     override suspend fun createProject(title: String): ProjectId {
         val projectId = Uuid.generateV7()
