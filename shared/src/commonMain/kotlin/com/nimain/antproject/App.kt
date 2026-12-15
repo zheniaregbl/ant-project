@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import ant_project.shared.generated.resources.Res
 import ant_project.shared.generated.resources.inbox_svg
@@ -31,6 +32,7 @@ import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
+import com.nimain.antproject.tasks.navigation.summary.Summary
 import com.nimain.antproject.tasks.navigation.summary.SummaryGraph
 import com.nimain.antproject.tasks.navigation.task.Inbox
 import com.nimain.antproject.tasks.navigation.task.TasksGraph
@@ -99,7 +101,9 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                     ) {
                         AntNavBar(
                             onFabClick = {
-                                if (currentTab?.route == SummaryGraph) {
+                                val destination = appState.navController.currentBackStackEntry?.destination
+
+                                if (destination?.hasRoute<Summary>() == true) {
                                     projectEditorController.open(ProjectEditorMode.Create)
                                 } else {
                                     appState.openQuickAdd()
