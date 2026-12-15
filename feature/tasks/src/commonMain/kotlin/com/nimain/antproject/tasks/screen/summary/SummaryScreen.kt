@@ -235,6 +235,7 @@ private fun ProjectList(
             ) {
                 projects.forEachIndexed { index, item ->
                     SummaryRow(
+                        modifier = Modifier.clip(MaterialTheme.shapes.medium),
                         title = item.title,
                         count = item.activeTaskCount,
                         onClick = { onProjectClick(item.id) },
