@@ -19,13 +19,15 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.core.domain.settings.ThemeSettingsRepository
 import com.nimain.antproject.core.navigation.NavActions
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddMode
-import com.nimain.antproject.tasks.navigation.TaskDetail
-import com.nimain.antproject.tasks.navigation.Today
+import com.nimain.antproject.tasks.navigation.summary.ProjectTasks
+import com.nimain.antproject.tasks.navigation.task.TaskDetail
+import com.nimain.antproject.tasks.navigation.task.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -65,15 +67,9 @@ class AntAppState(
 
     fun navigateToTab(tab: TopLevelRoute) {
         val entry = navController.currentBackStackEntry ?: return
-        val current = entry.destination
-        when {
-            current.hasRoute(tab.route::class) -> Unit
+        if (findCurrentTab(navController.currentBackStack.value) == tab) return
 
-            findCurrentTab(navController.currentBackStack.value) == tab ->
-                navController.popBackStack(tab.route, inclusive = false)
-
-            else -> NavActions(navController, entry).toTab(tab.route)
-        }
+        NavActions(navController, entry).toTab(tab.route)
     }
 
     fun selectTheme(mode: ThemeMode) {
@@ -81,10 +77,12 @@ class AntAppState(
     }
 
     fun openQuickAdd() {
-        val destination = navController.currentBackStackEntry?.destination
+        val entry = navController.currentBackStackEntry ?: return
         quickAddMode =
             when {
-                destination?.hasRoute<Today>() == true -> QuickAddMode.Today
+                entry.destination.hasRoute<Today>() -> QuickAddMode.Today
+                entry.destination.hasRoute<ProjectTasks>() ->
+                    QuickAddMode.Project(entry.toRoute<ProjectTasks>().projectId)
                 else -> QuickAddMode.Inbox
             }
     }
@@ -128,12 +126,15 @@ private val quickAddModeSaver =
                 null -> "closed"
                 QuickAddMode.Inbox -> "inbox"
                 QuickAddMode.Today -> "today"
+                is QuickAddMode.Project -> "project:${mode.projectId}"
             }
         },
         restore = { savedMode ->
-            when (savedMode) {
-                "inbox" -> QuickAddMode.Inbox
-                "today" -> QuickAddMode.Today
+            when {
+                savedMode == "inbox" -> QuickAddMode.Inbox
+                savedMode == "today" -> QuickAddMode.Today
+                savedMode.startsWith("project:") ->
+                    QuickAddMode.Project(savedMode.removePrefix("project:"))
                 else -> null
             }
         },

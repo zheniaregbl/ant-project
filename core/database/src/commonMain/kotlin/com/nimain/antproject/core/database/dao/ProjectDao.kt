@@ -18,6 +18,9 @@ interface ProjectDao {
     @Delete
     suspend fun delete(project: ProjectEntity)
 
+    @Query("DELETE FROM project WHERE id = :id")
+    suspend fun deleteById(id: Uuid)
+
     @Query("SELECT EXISTS(SELECT 1 FROM project WHERE id = :id)")
     suspend fun exists(id: Uuid): Boolean
 
@@ -33,4 +36,21 @@ interface ProjectDao {
         """,
     )
     fun observeProjects(): Flow<List<ProjectListRow>>
+
+    @Query("SELECT * FROM project WHERE id = :id")
+    fun observeProject(id: Uuid): Flow<ProjectEntity?>
+
+    @Query(
+        """
+        UPDATE project
+        SET title = :title, normalized_title = :normalizedTitle, updated_at = :now, is_dirty = 1
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateTitle(
+        id: Uuid,
+        title: String,
+        normalizedTitle: String,
+        now: Long,
+    ): Int
 }

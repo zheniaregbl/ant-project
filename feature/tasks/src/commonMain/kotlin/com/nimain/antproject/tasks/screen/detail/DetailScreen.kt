@@ -46,7 +46,7 @@ import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
-import com.nimain.antproject.tasks.components.TaskActionsSheet
+import com.nimain.antproject.tasks.components.ActionsSheet
 import com.nimain.antproject.tasks.components.duepick.DuePickSheet
 import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.screen.detail.components.PrioritySelector
@@ -144,7 +144,7 @@ internal fun DetailContent(
     }
 
     if (showTaskMenu && canEdit) {
-        TaskActionsSheet(
+        ActionsSheet(
             title = task.title,
             actions =
                 taskActions(task.title) {

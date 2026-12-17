@@ -1,5 +1,8 @@
 package com.nimain.antproject
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import ant_project.shared.generated.resources.Res
 import ant_project.shared.generated.resources.inbox_svg
@@ -31,24 +35,32 @@ import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
-import com.nimain.antproject.tasks.navigation.Inbox
-import com.nimain.antproject.tasks.navigation.Projects
-import com.nimain.antproject.tasks.navigation.TasksGraph
-import com.nimain.antproject.tasks.navigation.Today
-import com.nimain.antproject.tasks.navigation.tasksGraph
+import com.nimain.antproject.tasks.navigation.summary.Summary
+import com.nimain.antproject.tasks.navigation.summary.SummaryGraph
+import com.nimain.antproject.tasks.navigation.task.Inbox
+import com.nimain.antproject.tasks.navigation.task.TasksGraph
+import com.nimain.antproject.tasks.navigation.task.Today
+import com.nimain.antproject.tasks.navigation.task.tasksGraph
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.LocalProjectEditorController
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorController
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorMode
+import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorSheet
 import org.jetbrains.compose.resources.painterResource
+
+private const val NAVIGATION_FADE_DURATION_MS = 200
 
 val topLevelRoutes =
     listOf(
         TopLevelRoute(Res.drawable.inbox_svg, "Входящие", Inbox),
         TopLevelRoute(Res.drawable.scheduled_svg, "Запланировано", Today),
-        TopLevelRoute(Res.drawable.summary_svg, "Проекты", Projects),
+        TopLevelRoute(Res.drawable.summary_svg, "Обзор", SummaryGraph),
     )
 
 @Suppress("LongMethod")
 @Composable
 fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
+    val projectEditorController = remember { ProjectEditorController() }
 
     val currentTab = appState.currentTopLevelRoute
 
@@ -93,7 +105,15 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                         contentAlignment = Alignment.Center,
                     ) {
                         AntNavBar(
-                            onFabClick = appState::openQuickAdd,
+                            onFabClick = {
+                                val destination = appState.navController.currentBackStackEntry?.destination
+
+                                if (destination?.hasRoute<Summary>() == true) {
+                                    projectEditorController.open(ProjectEditorMode.Create)
+                                } else {
+                                    appState.openQuickAdd()
+                                }
+                            },
                             tabs = {
                                 topLevelRoutes.forEach { tab ->
                                     AntNavBarItem(
@@ -113,14 +133,27 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
             CompositionLocalProvider(
                 LocalBottomBarPadding provides innerPadding.calculateBottomPadding(),
                 LocalThemeController provides themeController,
+                LocalProjectEditorController provides projectEditorController,
             ) {
                 NavHost(
                     navController = appState.navController,
                     startDestination = TasksGraph,
                     modifier = Modifier.fillMaxSize(),
+                    enterTransition = { fadeIn(tween(NAVIGATION_FADE_DURATION_MS)) },
+                    exitTransition = { fadeOut(tween(NAVIGATION_FADE_DURATION_MS)) },
+                    predictivePopEnterTransition = { _ -> fadeIn(tween(NAVIGATION_FADE_DURATION_MS)) },
+                    predictivePopExitTransition = { _ -> fadeOut(tween(NAVIGATION_FADE_DURATION_MS)) },
                     sizeTransform = null,
                 ) { tasksGraph(appState.navController) }
             }
+        }
+
+        projectEditorController.mode?.let { mode ->
+            ProjectEditorSheet(
+                mode = mode,
+                onDismiss = projectEditorController::close,
+                onComplete = {},
+            )
         }
 
         appState.quickAddMode?.let { mode ->

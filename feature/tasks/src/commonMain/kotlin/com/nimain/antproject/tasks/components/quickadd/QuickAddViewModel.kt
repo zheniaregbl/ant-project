@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
@@ -50,7 +51,7 @@ class QuickAddViewModel(
                                             null
                                         },
                                 ),
-                            projectId = null,
+                            projectId = if (mode is QuickAddMode.Project) ProjectId(mode.projectId) else null,
                         )
                 ) {
                     is CreateTaskResult.Success -> SubmitStatus.Created(result.taskId)

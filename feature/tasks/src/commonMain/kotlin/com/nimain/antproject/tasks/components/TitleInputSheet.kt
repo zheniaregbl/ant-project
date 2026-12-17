@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.screen.detail.components
+package com.nimain.antproject.tasks.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,17 +31,21 @@ import com.nimain.antproject.core.designsystem.components.button.AntButtonSize
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextField
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextFieldVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import kotlinx.coroutines.flow.first
 
 @Composable
-internal fun SubtaskTitleSheet(
+internal fun TitleInputSheet(
     header: String,
     initialTitle: String,
     submitLabel: String,
+    placeholder: String,
     onSubmit: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissOnSubmit: Boolean = true,
+    isSaving: Boolean = false,
+    isSaved: Boolean = false,
+    errorText: String? = null,
 ) {
     val title = rememberTextFieldState(initialText = initialTitle)
 
@@ -51,10 +55,15 @@ internal fun SubtaskTitleSheet(
     AntBottomSheet(
         onDismissRequest = currentOnDismiss,
         modifier = modifier,
+        canDismiss = !isSaving,
     ) { dismiss ->
         val focusRequester = remember { FocusRequester() }
         val windowInfo = LocalWindowInfo.current
         val keyboardController = LocalSoftwareKeyboardController.current
+
+        LaunchedEffect(isSaved) {
+            if (isSaved) dismiss()
+        }
 
         LaunchedEffect(focusRequester, windowInfo) {
             // Ждём фокуса окна sheet, чтобы клавиатура открылась для его поля.
@@ -63,7 +72,7 @@ internal fun SubtaskTitleSheet(
             keyboardController?.show()
         }
 
-        SubtaskTitleSheetContent(
+        TitleInputSheetContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -72,36 +81,32 @@ internal fun SubtaskTitleSheet(
             header = header,
             title = title,
             submitLabel = submitLabel,
+            placeholder = placeholder,
             titleModifier = Modifier.focusRequester(focusRequester),
+            enabled = !isSaving && !isSaved,
+            errorText = errorText,
             onSubmit = {
                 val name = title.text.toString().trim()
                 if (name.isNotEmpty()) {
                     currentOnSubmit(name)
-                    dismiss()
+                    if (dismissOnSubmit) dismiss()
                 }
             },
         )
     }
 }
 
-internal sealed interface SubtaskTitleMode {
-    data object Closed : SubtaskTitleMode
-
-    data object Add : SubtaskTitleMode
-
-    data class Rename(
-        val id: SubtaskId,
-    ) : SubtaskTitleMode
-}
-
 @Composable
-private fun SubtaskTitleSheetContent(
+private fun TitleInputSheetContent(
     header: String,
     title: TextFieldState,
     submitLabel: String,
+    placeholder: String,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    errorText: String? = null,
 ) {
     Column(
         modifier = modifier,
@@ -117,8 +122,10 @@ private fun SubtaskTitleSheetContent(
         AntTextField(
             modifier = titleModifier.padding(vertical = 10.dp),
             state = title,
-            placeholder = "Название подзадачи",
+            placeholder = placeholder,
             variant = AntTextFieldVariant.Plain,
+            enabled = enabled,
+            errorText = errorText,
             textStyle =
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 17.sp,
@@ -130,18 +137,19 @@ private fun SubtaskTitleSheetContent(
             text = submitLabel,
             onClick = onSubmit,
             size = AntButtonSize.Large,
-            enabled = title.text.isNotBlank(),
+            enabled = enabled && title.text.isNotBlank(),
         )
     }
 }
 
 @Composable
-private fun SubtaskTitleSheetContentCatalog() {
+private fun TitleInputSheetContentCatalog() {
     Surface(color = AntTheme.colors.bottomSheet) {
-        SubtaskTitleSheetContent(
-            header = "Добавление подзадачи",
+        TitleInputSheetContent(
+            header = "Добавление проекта",
             title = rememberTextFieldState(),
             submitLabel = "Добавить",
+            placeholder = "Название проекта",
             onSubmit = {},
             modifier =
                 Modifier
@@ -153,12 +161,12 @@ private fun SubtaskTitleSheetContentCatalog() {
 
 @Preview
 @Composable
-private fun SubtaskTitleSheetContentLightPreview() {
-    AntTheme(darkTheme = false) { SubtaskTitleSheetContentCatalog() }
+private fun TitleInputSheetContentLightPreview() {
+    AntTheme(darkTheme = false) { TitleInputSheetContentCatalog() }
 }
 
 @Preview
 @Composable
-private fun SubtaskTitleSheetContentDarkPreview() {
-    AntTheme(darkTheme = true) { SubtaskTitleSheetContentCatalog() }
+private fun TitleInputSheetContentDarkPreview() {
+    AntTheme(darkTheme = true) { TitleInputSheetContentCatalog() }
 }

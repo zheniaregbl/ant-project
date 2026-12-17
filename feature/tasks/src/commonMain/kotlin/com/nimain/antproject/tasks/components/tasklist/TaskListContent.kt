@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -50,7 +51,7 @@ import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
-import com.nimain.antproject.tasks.components.TaskActionsSheet
+import com.nimain.antproject.tasks.components.ActionsSheet
 import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.mapper.toRowModel
 import com.nimain.antproject.tasks.time.LocalCurrentDate
@@ -66,30 +67,24 @@ private val BottomListTaskPadding = 30.dp
 @Composable
 internal fun TaskListContent(
     state: TaskListUiState,
-    title: String,
     emptyIllustration: EmptyIllustration,
     emptyText: String,
+    header: @Composable () -> Unit,
     onAction: (TaskListAction) -> Unit,
     onTaskClick: (TaskId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menuTaskId by rememberSaveable { mutableStateOf<TaskId?>(null) }
 
-    Scaffold(modifier = modifier) { padding ->
-        val top = padding.calculateTopPadding()
-
+    Scaffold(modifier = modifier) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize()) {
-            HeaderSection(
-                modifier = Modifier.padding(top = top),
-                state = state,
-            )
-            Text(
+            Box(
                 modifier =
                     Modifier
-                        .padding(top = 14.dp)
+                        .fillMaxWidth()
+                        .padding(top = innerPadding.calculateTopPadding())
                         .padding(horizontal = AntTheme.spacing.screenHorizontal),
-                text = title,
-                style = MaterialTheme.typography.displayMedium,
+                content = { header() },
             )
             TasksListSection(
                 modifier = Modifier.fillMaxSize(),
@@ -107,7 +102,7 @@ internal fun TaskListContent(
     val menuTask = tasks.find { it.id == menuTaskId }
 
     if (menuTask != null) {
-        TaskActionsSheet(
+        ActionsSheet(
             title = menuTask.title,
             actions =
                 taskActions(menuTask.title) {
@@ -119,34 +114,39 @@ internal fun TaskListContent(
 }
 
 @Composable
-private fun HeaderSection(
+internal fun DefaultHeaderSection(
     state: TaskListUiState,
+    title: String,
     modifier: Modifier = Modifier,
 ) {
     val themeController = LocalThemeController.current
     val isDarkTheme = LocalIsDarkTheme.current
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = AntTheme.spacing.screenHorizontal),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val countText =
-            when (state) {
-                is TaskListUiState.Content -> "${state.tasks.size} задач"
-                TaskListUiState.Empty -> "Нет задач"
-                TaskListUiState.Loading, TaskListUiState.Error -> null
-            }
-        if (countText != null) AntCaption(text = countText) else Spacer(Modifier)
-        AntIconButton(
-            icon =
-                painterResource(
-                    if (isDarkTheme) Res.drawable.sun_svg else Res.drawable.moon_svg,
-                ),
-            contentDescription = "Переключить тему",
-            onClick = themeController::toggleTheme,
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val countText =
+                when (state) {
+                    is TaskListUiState.Content -> "${state.tasks.size} задач"
+                    TaskListUiState.Empty -> "Нет задач"
+                    TaskListUiState.Loading, TaskListUiState.Error -> null
+                }
+            if (countText != null) AntCaption(text = countText) else Spacer(Modifier)
+            AntIconButton(
+                icon =
+                    painterResource(
+                        if (isDarkTheme) Res.drawable.sun_svg else Res.drawable.moon_svg,
+                    ),
+                contentDescription = "Переключить тему",
+                onClick = themeController::toggleTheme,
+            )
+        }
+        Text(
+            modifier = Modifier.padding(top = 14.dp),
+            text = title,
+            style = MaterialTheme.typography.displayMedium,
         )
     }
 }
@@ -257,34 +257,41 @@ private object PreviewThemeController : ThemeController {
 }
 
 @Composable
-private fun TaskListScreenCatalog() {
+private fun TaskListContentCatalog() {
+    val state =
+        TaskListUiState.Content(
+            listOf(
+                TaskListItem(
+                    id = TaskId("task-1"),
+                    title = "Задача 1",
+                    projectName = null,
+                    isRecurring = false,
+                    status = TaskListItemStatus.Active,
+                    priority = Priority.None,
+                    doneSubtasks = 0,
+                    totalSubtasks = 0,
+                    tags = emptyList(),
+                    dueDate = null,
+                    dueTime = null,
+                ),
+            ),
+        )
+
     CompositionLocalProvider(
         LocalCurrentDate provides LocalDate(2026, 12, 7),
         LocalThemeController provides PreviewThemeController,
     ) {
         Scaffold(containerColor = MaterialTheme.colorScheme.background) {
             TaskListContent(
-                state =
-                    TaskListUiState.Content(
-                        listOf(
-                            TaskListItem(
-                                id = TaskId("task-1"),
-                                title = "Задача 1",
-                                projectName = null,
-                                isRecurring = false,
-                                status = TaskListItemStatus.Active,
-                                priority = Priority.None,
-                                doneSubtasks = 0,
-                                totalSubtasks = 0,
-                                tags = emptyList(),
-                                dueDate = null,
-                                dueTime = null,
-                            ),
-                        ),
-                    ),
-                title = "Входящие",
+                state = state,
                 emptyIllustration = EmptyIllustration.Inbox,
                 emptyText = "Входящие разобраны",
+                header = {
+                    DefaultHeaderSection(
+                        state = state,
+                        title = "Входящие",
+                    )
+                },
                 onAction = {},
                 onTaskClick = {},
                 modifier = Modifier.fillMaxSize(),
@@ -296,11 +303,11 @@ private fun TaskListScreenCatalog() {
 @Preview
 @Composable
 private fun TaskListContentLightPreview() {
-    AntTheme(darkTheme = false) { TaskListScreenCatalog() }
+    AntTheme(darkTheme = false) { TaskListContentCatalog() }
 }
 
 @Preview
 @Composable
 private fun TaskListContentDarkPreview() {
-    AntTheme(darkTheme = true) { TaskListScreenCatalog() }
+    AntTheme(darkTheme = true) { TaskListContentCatalog() }
 }
