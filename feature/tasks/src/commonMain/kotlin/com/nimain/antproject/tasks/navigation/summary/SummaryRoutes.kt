@@ -10,4 +10,4 @@ import kotlinx.serialization.Serializable
     val projectId: String,
 )
 
-@Serializable class Tags
+@Serializable object Tags

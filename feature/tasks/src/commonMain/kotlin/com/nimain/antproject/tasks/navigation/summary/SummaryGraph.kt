@@ -12,6 +12,7 @@ import com.nimain.antproject.core.navigation.rememberNavActions
 import com.nimain.antproject.tasks.navigation.task.TaskDetail
 import com.nimain.antproject.tasks.screen.projecttasks.ProjectTasksScreen
 import com.nimain.antproject.tasks.screen.summary.SummaryScreen
+import com.nimain.antproject.tasks.screen.tags.TagsScreen
 import com.nimain.antproject.tasks.time.ProvideCurrentDate
 
 fun NavGraphBuilder.summaryGraph(navController: NavController) {
@@ -21,7 +22,7 @@ fun NavGraphBuilder.summaryGraph(navController: NavController) {
             SummaryScreen(
                 modifier = Modifier.fillMaxSize(),
                 navigateToProject = { navActions.to(ProjectTasks(it.value)) },
-                navigateToTags = { },
+                navigateToTags = { navActions.to(Tags) },
             )
         }
 
@@ -37,6 +38,6 @@ fun NavGraphBuilder.summaryGraph(navController: NavController) {
                 )
             }
         }
-        composable<Tags> { }
+        composable<Tags> { TagsScreen(modifier = Modifier.fillMaxSize()) }
     }
 }
