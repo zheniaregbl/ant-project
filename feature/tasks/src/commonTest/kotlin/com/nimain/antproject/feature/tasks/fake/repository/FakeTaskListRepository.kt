@@ -17,6 +17,17 @@ import kotlinx.datetime.LocalDate
 internal class FakeTaskListRepository : TaskListRepository {
     private val inbox = MutableStateFlow<TasksResult?>(null)
     private val tasksByDate = mutableMapOf<LocalDate, MutableStateFlow<TasksResult?>>()
+    private val tasksByProject = mutableMapOf<ProjectId, MutableStateFlow<TasksResult?>>()
+
+    fun emitProjectResult(
+        projectId: ProjectId,
+        result: TasksResult,
+    ) {
+        projectResults(projectId).value = result
+    }
+
+    private fun projectResults(projectId: ProjectId): MutableStateFlow<TasksResult?> =
+        tasksByProject.getOrPut(projectId) { MutableStateFlow(null) }
 
     fun emitTodayResult(
         date: LocalDate,
@@ -49,8 +60,10 @@ internal class FakeTaskListRepository : TaskListRepository {
     }
 
     private fun updateTasks(transform: (List<TaskListItem>) -> List<TaskListItem>) {
-        inbox.update { result ->
-            if (result is TasksResult.Success) TasksResult.Success(transform(result.tasks)) else result
+        (listOf(inbox) + tasksByProject.values).forEach { results ->
+            results.update { result ->
+                if (result is TasksResult.Success) TasksResult.Success(transform(result.tasks)) else result
+            }
         }
     }
 
@@ -63,7 +76,14 @@ internal class FakeTaskListRepository : TaskListRepository {
             }
         }
 
-    override fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult> = flowOf(TasksResult.Success(emptyList()))
+    override fun observeProjectTasks(projectId: ProjectId): Flow<TasksResult> =
+        projectResults(projectId).filterNotNull().map { result ->
+            if (result is TasksResult.Success) {
+                TasksResult.Success(result.tasks.filter { it.status == TaskListItemStatus.Active })
+            } else {
+                result
+            }
+        }
 
     override fun observeTodayTasks(today: LocalDate): Flow<TasksResult> = resultsFor(today).filterNotNull()
 
