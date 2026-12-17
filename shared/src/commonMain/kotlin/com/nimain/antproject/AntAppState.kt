@@ -67,15 +67,9 @@ class AntAppState(
 
     fun navigateToTab(tab: TopLevelRoute) {
         val entry = navController.currentBackStackEntry ?: return
-        val current = entry.destination
-        when {
-            current.hasRoute(tab.route::class) -> Unit
+        if (findCurrentTab(navController.currentBackStack.value) == tab) return
 
-            findCurrentTab(navController.currentBackStack.value) == tab ->
-                navController.popBackStack(tab.route, inclusive = false)
-
-            else -> NavActions(navController, entry).toTab(tab.route)
-        }
+        NavActions(navController, entry).toTab(tab.route)
     }
 
     fun selectTheme(mode: ThemeMode) {
