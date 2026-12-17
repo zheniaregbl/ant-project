@@ -40,6 +40,7 @@ fun NavGraphBuilder.summaryGraph(navController: NavController) {
                     modifier = Modifier.fillMaxSize(),
                     projectId = projectId,
                     navigateToDetails = { navActions.to(TaskDetail(it.value)) },
+                    onBack = { navActions.back() },
                 )
             }
         }

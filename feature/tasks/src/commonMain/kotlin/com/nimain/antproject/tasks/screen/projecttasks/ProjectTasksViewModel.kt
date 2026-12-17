@@ -16,26 +16,29 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 internal class ProjectTasksViewModel(
-    projectId: ProjectId,
+    private val projectId: ProjectId,
     taskListRepository: TaskListRepository,
-    projectRepository: ProjectRepository,
+    private val projectRepository: ProjectRepository,
     private val taskRepository: TaskRepository,
 ) : ViewModel() {
     private val completedTasksMap = MutableStateFlow<Map<TaskId, Pair<TaskListItem, Int>>>(mapOf())
-
     val projectTitle: StateFlow<String?> =
         projectRepository
             .observeProject(projectId)
             .map { it?.title }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+    private val _deletionState = MutableStateFlow(ProjectDeletionState.Idle)
+    val deletionState = _deletionState.asStateFlow()
 
     val uiState: StateFlow<TaskListUiState> =
         taskListRepository
@@ -70,7 +73,14 @@ internal class ProjectTasksViewModel(
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), TaskListUiState.Loading)
 
-    fun onAction(action: TaskListAction) {
+    fun onAction(action: ProjectTasksAction) {
+        when (action) {
+            ProjectTasksAction.DeleteProjectConfirmed -> deleteProject()
+            is ProjectTasksAction.TaskList -> handleTaskListAction(action.action)
+        }
+    }
+
+    private fun handleTaskListAction(action: TaskListAction) {
         when (action) {
             is TaskListAction.DeleteTaskConfirmed -> deleteTask(action.taskId)
             is TaskListAction.TaskChecked -> completeTask(action.taskId)
@@ -101,6 +111,24 @@ internal class ProjectTasksViewModel(
             completedTasksMap.update { it.minus(taskId) }
         }
         taskRepository.completeTask(taskId)
+    }
+
+    private fun deleteProject() {
+        val state = _deletionState.value
+        if (state == ProjectDeletionState.Deleting || state == ProjectDeletionState.Deleted) return
+
+        _deletionState.value = ProjectDeletionState.Deleting
+
+        viewModelScope.launch {
+            try {
+                projectRepository.removeProject(projectId)
+                _deletionState.value = ProjectDeletionState.Deleted
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _deletionState.value = ProjectDeletionState.Failed
+            }
+        }
     }
 
     private companion object {
