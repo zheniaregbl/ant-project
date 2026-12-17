@@ -1,5 +1,8 @@
 package com.nimain.antproject
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,6 +46,8 @@ import com.nimain.antproject.tasks.screen.summary.components.projecteditor.Proje
 import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorMode
 import com.nimain.antproject.tasks.screen.summary.components.projecteditor.ProjectEditorSheet
 import org.jetbrains.compose.resources.painterResource
+
+private const val NAVIGATION_FADE_DURATION_MS = 200
 
 val topLevelRoutes =
     listOf(
@@ -134,6 +139,10 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                     navController = appState.navController,
                     startDestination = TasksGraph,
                     modifier = Modifier.fillMaxSize(),
+                    enterTransition = { fadeIn(tween(NAVIGATION_FADE_DURATION_MS)) },
+                    exitTransition = { fadeOut(tween(NAVIGATION_FADE_DURATION_MS)) },
+                    predictivePopEnterTransition = { _ -> fadeIn(tween(NAVIGATION_FADE_DURATION_MS)) },
+                    predictivePopExitTransition = { _ -> fadeOut(tween(NAVIGATION_FADE_DURATION_MS)) },
                     sizeTransform = null,
                 ) { tasksGraph(appState.navController) }
             }
