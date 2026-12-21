@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.screen.detail.components
+package com.nimain.antproject.tasks.components.detailsheet.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column

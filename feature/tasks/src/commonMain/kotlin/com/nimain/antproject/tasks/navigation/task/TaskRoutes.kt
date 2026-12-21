@@ -7,7 +7,3 @@ import kotlinx.serialization.Serializable
 @Serializable object Inbox
 
 @Serializable object Today
-
-@Serializable class TaskDetail(
-    val taskId: String,
-)

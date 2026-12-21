@@ -46,8 +46,8 @@ import com.nimain.antproject.core.designsystem.components.bottomsheet.AntBottomS
 import com.nimain.antproject.core.designsystem.components.button.AntButton
 import com.nimain.antproject.core.designsystem.components.button.AntButtonVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.tasks.screen.detail.util.formatDueDayMonth
-import com.nimain.antproject.tasks.screen.detail.util.formatRelativeDueDate
+import com.nimain.antproject.tasks.time.formatDueDayMonth
+import com.nimain.antproject.tasks.time.formatRelativeDueDate
 import dev.darkokoa.datetimewheelpicker.WheelTimePicker
 import dev.darkokoa.datetimewheelpicker.core.WheelPickerDefaults
 import dev.darkokoa.datetimewheelpicker.core.WheelRows

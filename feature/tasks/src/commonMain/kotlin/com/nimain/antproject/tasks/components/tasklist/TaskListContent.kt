@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,6 +53,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.tasks.components.ActionsSheet
+import com.nimain.antproject.tasks.components.detailsheet.TaskDetailSheet
 import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.mapper.toRowModel
 import com.nimain.antproject.tasks.time.LocalCurrentDate
@@ -71,9 +73,9 @@ internal fun TaskListContent(
     emptyText: String,
     header: @Composable () -> Unit,
     onAction: (TaskListAction) -> Unit,
-    onTaskClick: (TaskId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var selectedTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var menuTaskId by rememberSaveable { mutableStateOf<TaskId?>(null) }
 
     Scaffold(modifier = modifier) { innerPadding ->
@@ -93,7 +95,16 @@ internal fun TaskListContent(
                 emptyText = emptyText,
                 onLongClickTask = { menuTaskId = it },
                 onComplete = { onAction(TaskListAction.TaskChecked(it)) },
-                onTaskClick = onTaskClick,
+                onTaskClick = { selectedTaskId = it.value },
+            )
+        }
+    }
+
+    selectedTaskId?.let { id ->
+        key(id) {
+            TaskDetailSheet(
+                taskId = TaskId(id),
+                onDismiss = { selectedTaskId = null },
             )
         }
     }
@@ -293,7 +304,6 @@ private fun TaskListContentCatalog() {
                     )
                 },
                 onAction = {},
-                onTaskClick = {},
                 modifier = Modifier.fillMaxSize(),
             )
         }

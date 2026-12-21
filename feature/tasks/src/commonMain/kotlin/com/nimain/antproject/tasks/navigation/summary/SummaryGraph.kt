@@ -9,7 +9,6 @@ import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.navigation.rememberNavActions
-import com.nimain.antproject.tasks.navigation.task.TaskDetail
 import com.nimain.antproject.tasks.screen.projecttasks.ProjectTasksScreen
 import com.nimain.antproject.tasks.screen.summary.SummaryScreen
 import com.nimain.antproject.tasks.screen.tags.TagsScreen
@@ -33,7 +32,6 @@ fun NavGraphBuilder.summaryGraph(navController: NavController) {
                 ProjectTasksScreen(
                     modifier = Modifier.fillMaxSize(),
                     projectId = projectId,
-                    navigateToDetails = { navActions.to(TaskDetail(it.value)) },
                     onBack = { navActions.back() },
                 )
             }
