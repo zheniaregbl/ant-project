@@ -47,6 +47,12 @@ internal data class SheetActionConfirmation(
     val message: String,
 )
 
+internal fun taskDeleteConfirmation(title: String): SheetActionConfirmation =
+    SheetActionConfirmation(
+        title = "Удалить задачу?",
+        message = "«$title» будет удалена без возможности восстановления.",
+    )
+
 internal fun taskActions(
     title: String,
     onDeleteConfirm: () -> Unit,
@@ -56,11 +62,7 @@ internal fun taskActions(
             id = "delete-task",
             label = "Удалить",
             destructive = true,
-            confirmation =
-                SheetActionConfirmation(
-                    title = "Удалить задачу?",
-                    message = "«$title» будет удалена без возможности восстановления.",
-                ),
+            confirmation = taskDeleteConfirmation(title),
             onClick = onDeleteConfirm,
         ),
     )
@@ -217,7 +219,7 @@ private fun Menu(
 }
 
 @Composable
-private fun ConfirmationContent(
+internal fun ConfirmationContent(
     confirmation: SheetActionConfirmation,
     confirmLabel: String,
     destructive: Boolean,
