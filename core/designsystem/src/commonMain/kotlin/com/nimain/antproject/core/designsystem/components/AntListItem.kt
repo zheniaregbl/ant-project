@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -19,6 +20,7 @@ fun AntListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    horizontalContentPadding: Dp = 0.dp,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
@@ -29,8 +31,8 @@ fun AntListItem(
                 .clickable(
                     enabled = enabled,
                     onClick = onClick,
-                ).padding(14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+                ).padding(horizontal = horizontalContentPadding, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -47,6 +49,11 @@ fun AntListItem(
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
-        trailingContent?.invoke()
+        Row(
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            trailingContent?.invoke()
+        }
     }
 }

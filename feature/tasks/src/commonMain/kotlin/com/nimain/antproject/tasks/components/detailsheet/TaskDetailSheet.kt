@@ -32,6 +32,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.core.navigation.rememberViewModelStoreOwner
 import com.nimain.antproject.tasks.components.detailsheet.content.DeleteConfirmationContent
 import com.nimain.antproject.tasks.components.detailsheet.content.DetailContent
+import com.nimain.antproject.tasks.components.detailsheet.content.ProjectPickerContent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.koin.compose.viewmodel.koinViewModel
@@ -65,6 +66,7 @@ internal fun TaskDetailSheet(
     }
 }
 
+@Suppress("LongMethod")
 @Composable
 private fun TaskDetailSheetContent(
     state: DetailUiState,
@@ -77,7 +79,8 @@ private fun TaskDetailSheetContent(
 ) {
     var currentContent by rememberSaveable { mutableStateOf(DetailSheetContent.Details) }
     val listState = rememberLazyListState()
-    val task = (state as? DetailUiState.Content)?.taskDetail
+    val detailState = state as? DetailUiState.Content
+    val task = detailState?.taskDetail
 
     val canEdit = task != null && task.status !is TaskStatus.Done
 
@@ -110,7 +113,7 @@ private fun TaskDetailSheetContent(
                     titleError = titleError,
                     canEdit = canEdit,
                     onAction = onAction,
-                    onDelete = { currentContent = DetailSheetContent.ConfirmDeletion },
+                    onNavigate = { destination -> currentContent = destination },
                     onBack = onBack,
                 )
 
@@ -124,6 +127,20 @@ private fun TaskDetailSheetContent(
                     },
                     onCancel = { currentContent = DetailSheetContent.Details },
                 )
+
+            DetailSheetContent.ProjectPicker -> {
+                detailState?.let { detail ->
+                    ProjectPickerContent(
+                        projects = detail.projects,
+                        selectedProjectId = detail.taskDetail.project?.id,
+                        onProjectSelected = {
+                            onAction(DetailAction.ProjectChanged(it))
+                            currentContent = DetailSheetContent.Details
+                        },
+                        onBack = { currentContent = DetailSheetContent.Details },
+                    )
+                }
+            }
         }
     }
 }

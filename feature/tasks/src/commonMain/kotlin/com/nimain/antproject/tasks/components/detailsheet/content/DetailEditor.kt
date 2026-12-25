@@ -1,41 +1,44 @@
 package com.nimain.antproject.tasks.components.detailsheet.content
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ant_project.feature.tasks.generated.resources.Res
+import ant_project.feature.tasks.generated.resources.back_svg
+import ant_project.feature.tasks.generated.resources.inbox_svg
+import com.nimain.antproject.core.designsystem.components.AntListItem
 import com.nimain.antproject.core.designsystem.components.checkbox.AntCheckbox
 import com.nimain.antproject.core.designsystem.components.checkbox.AntCheckboxSize
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextField
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextFieldVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.core.domain.tasks.model.SubtaskId
+import com.nimain.antproject.core.domain.projects.model.Project
 import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
+import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
-import com.nimain.antproject.tasks.components.detailsheet.components.PrioritySelector
-import com.nimain.antproject.tasks.components.detailsheet.components.SubtaskActionsMenu
-import com.nimain.antproject.tasks.components.detailsheet.components.SubtaskEditorSheet
-import com.nimain.antproject.tasks.components.detailsheet.components.SubtaskList
-import com.nimain.antproject.tasks.components.detailsheet.components.SubtaskTitleMode
-import com.nimain.antproject.tasks.components.detailsheet.components.TaskDetailSection
 import com.nimain.antproject.tasks.components.detailsheet.components.color
-import com.nimain.antproject.tasks.components.duepick.DuePickSheet
+import org.jetbrains.compose.resources.painterResource
 
 @Suppress("LongMethod")
 @Composable
@@ -47,21 +50,9 @@ internal fun DetailEditor(
     titleError: String?,
     canEdit: Boolean,
     onAction: (DetailAction) -> Unit,
+    onNavigate: (DetailSheetContent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showDuePicker by rememberSaveable { mutableStateOf(false) }
-    var subtaskTitleMode by remember {
-        mutableStateOf<SubtaskTitleMode>(SubtaskTitleMode.Closed)
-    }
-
-    var menuSubtaskId by remember { mutableStateOf<SubtaskId?>(null) }
-
-    LaunchedEffect(canEdit) {
-        if (!canEdit) {
-            showDuePicker = false
-        }
-    }
-
     LazyColumn(
         modifier = modifier,
         state = listState,
@@ -77,113 +68,39 @@ internal fun DetailEditor(
             )
         }
         item {
-            TaskDetailSection(
-                dueDate = state.taskDetail.dueDate,
-                dueTime = state.taskDetail.dueTime,
-                canEdit = canEdit,
-                description = description,
-                onDueClick = { showDuePicker = true },
+            AntTextField(
+                modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal, vertical = 10.dp),
+                state = description,
+                placeholder = "Описание задачи...",
+                variant = AntTextFieldVariant.Plain,
+                textStyle = MaterialTheme.typography.bodyMedium,
+                enabled = canEdit,
             )
         }
         item {
-            SubtaskList(
-                modifier =
-                    Modifier
-                        .padding(horizontal = AntTheme.spacing.screenHorizontal)
-                        .padding(top = 22.dp),
-                canEdit = canEdit,
-                subtasks = state.taskDetail.subtasks,
-                onAddSubtask = {
-                    subtaskTitleMode =
-                        SubtaskTitleMode.Add
-                },
-                onLongClickSubtask = { menuSubtaskId = it },
-                onSubtaskCheckedChanged = { subtaskId ->
-                    onAction(
-                        DetailAction.SubtaskToggled(
-                            subtaskId,
-                        ),
-                    )
-                },
-            )
-        }
-        item {
-            PrioritySelector(
-                modifier =
-                    Modifier
-                        .padding(top = 22.dp)
-                        .padding(horizontal = AntTheme.spacing.screenHorizontal),
-                selected = state.taskDetail.priority,
-                canEdit = canEdit,
-                onSelect = {
-                    onAction(
-                        DetailAction.PriorityChanged(
-                            it,
-                        ),
-                    )
-                },
-            )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                val dividerModifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal)
+                Divider(modifier = dividerModifier)
+                ProjectSelector(
+                    project = state.taskDetail.project,
+                    onClick = { onNavigate(DetailSheetContent.ProjectPicker) },
+                    enabled = canEdit,
+                )
+                Divider(modifier = dividerModifier)
+            }
         }
     }
+}
 
-    val menuSubtask = state.taskDetail.subtasks.firstOrNull { it.id == menuSubtaskId }
-
-    if (canEdit && menuSubtask != null) {
-        SubtaskActionsMenu(
-            title = menuSubtask.title,
-            canEdit = !menuSubtask.isDone,
-            onRename = {
-                subtaskTitleMode =
-                    SubtaskTitleMode.Rename(
-                        menuSubtask.id,
-                    )
-            },
-            onDeleteConfirm = {
-                onAction(
-                    DetailAction.SubtaskDeleted(
-                        menuSubtask.id,
-                    ),
-                )
-            },
-            onDismiss = { menuSubtaskId = null },
-        )
-    }
-
-    if (canEdit) {
-        SubtaskEditorSheet(
-            mode = subtaskTitleMode,
-            subtasks = state.taskDetail.subtasks,
-            onAdd = { title ->
-                onAction(
-                    DetailAction.SubtaskCreated(
-                        title,
-                    ),
-                )
-            },
-            onRename = { id, title ->
-                onAction(
-                    DetailAction.SubtaskRenamed(
-                        id,
-                        title,
-                    ),
-                )
-            },
-            onDismiss = {
-                subtaskTitleMode =
-                    SubtaskTitleMode.Closed
-            },
-        )
-    }
-
-    if (showDuePicker && canEdit) {
-        DuePickSheet(
-            dueDate = state.taskDetail.dueDate,
-            dueTime = state.taskDetail.dueTime,
-            onDismiss = { showDuePicker = false },
-            onChangeDate = { onAction(DetailAction.DueDateChanged(it)) },
-            onChangeTime = { onAction(DetailAction.DueTimeChanged(it)) },
-        )
-    }
+@Composable
+private fun Divider(modifier: Modifier = Modifier) {
+    Spacer(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(color = MaterialTheme.colorScheme.outlineVariant),
+    )
 }
 
 @Composable
@@ -220,4 +137,53 @@ private fun TaskTitleSection(
             enabled = canEdit,
         )
     }
+}
+
+@Composable
+private fun ProjectSelector(
+    project: Project?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    AntListItem(
+        modifier = modifier.fillMaxWidth(),
+        title = "Проект",
+        onClick = onClick,
+        enabled = enabled,
+        horizontalContentPadding = AntTheme.spacing.screenHorizontal,
+        leadingContent = {
+            Icon(
+                modifier = Modifier.size(14.dp),
+                painter = painterResource(Res.drawable.inbox_svg),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        trailingContent = {
+            Row(
+                modifier = Modifier.fillMaxWidth(0.65f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
+                    text = project?.title ?: "Входящие",
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Icon(
+                    modifier =
+                        Modifier
+                            .rotate(180f)
+                            .size(14.dp),
+                    painter = painterResource(Res.drawable.back_svg),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
 }
