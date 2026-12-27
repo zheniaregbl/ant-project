@@ -32,6 +32,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.core.navigation.rememberViewModelStoreOwner
 import com.nimain.antproject.tasks.components.detailsheet.content.DeleteConfirmationContent
 import com.nimain.antproject.tasks.components.detailsheet.content.DetailContent
+import com.nimain.antproject.tasks.components.detailsheet.content.PriorityPickerContent
 import com.nimain.antproject.tasks.components.detailsheet.content.ProjectPickerContent
 import com.nimain.antproject.tasks.components.detailsheet.content.duedatepicker.DueDatePickerContent
 import kotlinx.datetime.LocalDate
@@ -150,6 +151,19 @@ private fun TaskDetailSheetContent(
                         dueTime = taskDetail.dueTime,
                         onDueDateChange = { onAction(DetailAction.DueDateChanged(it)) },
                         onDueTimeChange = { onAction(DetailAction.DueTimeChanged(it)) },
+                        onBack = { currentContent = DetailSheetContent.Details },
+                    )
+                }
+            }
+
+            DetailSheetContent.PriorityPicker -> {
+                task?.let { taskDetail ->
+                    PriorityPickerContent(
+                        selectedPriority = taskDetail.priority,
+                        onPriorityChange = {
+                            onAction(DetailAction.PriorityChanged(it))
+                            currentContent = DetailSheetContent.Details
+                        },
                         onBack = { currentContent = DetailSheetContent.Details },
                     )
                 }

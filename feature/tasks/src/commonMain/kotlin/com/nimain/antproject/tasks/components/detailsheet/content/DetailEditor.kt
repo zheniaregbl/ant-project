@@ -38,6 +38,7 @@ import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
 import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
+import com.nimain.antproject.tasks.components.detailsheet.components.PriorityChip
 import com.nimain.antproject.tasks.components.detailsheet.components.color
 import com.nimain.antproject.tasks.time.formatDueDateLabel
 import com.nimain.antproject.tasks.time.formatDueTime
@@ -95,6 +96,21 @@ internal fun DetailEditor(
                     dueDate = state.taskDetail.dueDate,
                     dueTime = state.taskDetail.dueTime,
                     onClick = { onNavigate(DetailSheetContent.DueDatePicker) },
+                    enabled = canEdit,
+                )
+            }
+        }
+        item {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AntTheme.spacing.screenHorizontal, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PriorityChip(
+                    priority = state.taskDetail.priority,
+                    onClick = { onNavigate(DetailSheetContent.PriorityPicker) },
                     enabled = canEdit,
                 )
             }
