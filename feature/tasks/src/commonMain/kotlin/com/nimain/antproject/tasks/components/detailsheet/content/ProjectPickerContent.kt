@@ -1,12 +1,9 @@
 package com.nimain.antproject.tasks.components.detailsheet.content
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +22,7 @@ import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButt
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.projects.model.ProjectListItem
+import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
 import com.nimain.antproject.tasks.components.detailsheet.components.DetailTopBar
 import org.jetbrains.compose.resources.painterResource
 
@@ -55,7 +53,6 @@ internal fun ProjectPickerContent(
             },
             title = "Проект",
         )
-        val dividerModifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal)
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 10.dp),
@@ -77,7 +74,7 @@ internal fun ProjectPickerContent(
                         }
                     },
                 )
-                Divider(modifier = dividerModifier)
+                DetailDivider()
             }
             itemsIndexed(projects) { index, project ->
                 AntListItem(
@@ -97,20 +94,9 @@ internal fun ProjectPickerContent(
                     },
                 )
                 if (index != projects.lastIndex) {
-                    Divider(modifier = dividerModifier)
+                    DetailDivider()
                 }
             }
         }
     }
-}
-
-@Composable
-private fun Divider(modifier: Modifier = Modifier) {
-    Spacer(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(color = MaterialTheme.colorScheme.outlineVariant),
-    )
 }

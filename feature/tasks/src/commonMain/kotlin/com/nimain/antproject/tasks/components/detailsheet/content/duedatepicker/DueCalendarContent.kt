@@ -1,8 +1,9 @@
-package com.nimain.antproject.tasks.components.duepick
+package com.nimain.antproject.tasks.components.detailsheet.content.duedatepicker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +15,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,75 +34,65 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.back_svg
+import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButton
 import com.nimain.antproject.core.designsystem.theme.AntTheme
+import com.nimain.antproject.tasks.time.LocalCurrentDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.painterResource
-import kotlin.time.Clock
 
 private const val CALENDAR_WEEK_ROWS = 6
+private val CalendarDaySize = 32.dp
 
 @Composable
-internal fun DueDateCalendar(
+internal fun DueCalendarContent(
     dueDate: LocalDate?,
-    onBack: () -> Unit,
     onDatePicked: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-    val selectedDate = dueDate ?: today
-    var displayedMonthDay by rememberSaveable { mutableStateOf(selectedDate.firstOfMonth().toEpochDays()) }
+    val today = LocalCurrentDate.current
+    var displayedMonthDay by rememberSaveable { mutableStateOf((dueDate ?: today).firstOfMonth().toEpochDays()) }
     val displayedMonth = LocalDate.fromEpochDays(displayedMonthDay)
 
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(Res.drawable.back_svg),
-                    contentDescription = "Назад к выбору срока",
-                    modifier = Modifier.size(16.dp),
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val gridInset = ((maxWidth / weekdays.size - CalendarDaySize) / 2).coerceAtLeast(0.dp)
+
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = gridInset),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${monthNames[displayedMonth.month.number - 1]} ${displayedMonth.year}",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                MonthButton(
+                    label = "Предыдущий месяц",
+                    enabled = displayedMonth > today.firstOfMonth(),
+                    onClick = { displayedMonthDay = displayedMonth.minus(1, DateTimeUnit.MONTH).toEpochDays() },
+                )
+                MonthButton(
+                    label = "Следующий месяц",
+                    forward = true,
+                    onClick = { displayedMonthDay = displayedMonth.plus(1, DateTimeUnit.MONTH).toEpochDays() },
                 )
             }
-            Text(
-                text = selectedDate.calendarLabel(),
-                style = MaterialTheme.typography.titleLarge,
+            CalendarDays(
+                month = displayedMonth,
+                today = today,
+                selectedDate = dueDate,
+                onSelect = onDatePicked,
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "${monthNames[displayedMonth.month.number - 1]} ${displayedMonth.year}",
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            MonthButton(
-                label = "Предыдущий месяц",
-                enabled = displayedMonth > today.firstOfMonth(),
-                onClick = { displayedMonthDay = displayedMonth.minus(1, DateTimeUnit.MONTH).toEpochDays() },
-            )
-            MonthButton(
-                label = "Следующий месяц",
-                forward = true,
-                onClick = { displayedMonthDay = displayedMonth.plus(1, DateTimeUnit.MONTH).toEpochDays() },
-            )
-        }
-        CalendarDays(
-            month = displayedMonth,
-            today = today,
-            selectedDate = selectedDate,
-            onSelect = onDatePicked,
-        )
     }
 }
 
@@ -114,20 +103,20 @@ private fun MonthButton(
     enabled: Boolean = true,
     forward: Boolean = false,
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(32.dp)) {
-        Icon(
-            painter = painterResource(Res.drawable.back_svg),
-            contentDescription = label,
-            modifier = Modifier.size(12.dp).rotate(if (forward) 180f else 0f),
-        )
-    }
+    AntIconButton(
+        modifier = Modifier.rotate(if (forward) 180f else 0f),
+        icon = painterResource(Res.drawable.back_svg),
+        contentDescription = label,
+        onClick = onClick,
+        enabled = enabled,
+    )
 }
 
 @Composable
 private fun CalendarDays(
     month: LocalDate,
     today: LocalDate,
-    selectedDate: LocalDate,
+    selectedDate: LocalDate?,
     onSelect: (LocalDate) -> Unit,
 ) {
     val daysInWeek = weekdays.size
@@ -138,7 +127,11 @@ private fun CalendarDays(
         Row(modifier = Modifier.fillMaxWidth()) {
             weekdays.forEach { weekday ->
                 Box(Modifier.weight(1f).height(28.dp), contentAlignment = Alignment.Center) {
-                    Text(weekday, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = weekday,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -182,7 +175,7 @@ private fun CalendarDay(
     Box(
         modifier =
             Modifier
-                .size(32.dp)
+                .size(CalendarDaySize)
                 .clip(CircleShape)
                 .background(if (selected) AntTheme.colors.accentFill else Color.Transparent)
                 .selectable(selected = selected, enabled = enabled, role = Role.Button, onClick = onClick)

@@ -33,6 +33,7 @@ import com.nimain.antproject.core.navigation.rememberViewModelStoreOwner
 import com.nimain.antproject.tasks.components.detailsheet.content.DeleteConfirmationContent
 import com.nimain.antproject.tasks.components.detailsheet.content.DetailContent
 import com.nimain.antproject.tasks.components.detailsheet.content.ProjectPickerContent
+import com.nimain.antproject.tasks.components.detailsheet.content.duedatepicker.DueDatePickerContent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.koin.compose.viewmodel.koinViewModel
@@ -137,6 +138,18 @@ private fun TaskDetailSheetContent(
                             onAction(DetailAction.ProjectChanged(it))
                             currentContent = DetailSheetContent.Details
                         },
+                        onBack = { currentContent = DetailSheetContent.Details },
+                    )
+                }
+            }
+
+            DetailSheetContent.DueDatePicker -> {
+                task?.let { taskDetail ->
+                    DueDatePickerContent(
+                        dueDate = taskDetail.dueDate,
+                        dueTime = taskDetail.dueTime,
+                        onDueDateChange = { onAction(DetailAction.DueDateChanged(it)) },
+                        onDueTimeChange = { onAction(DetailAction.DueTimeChanged(it)) },
                         onBack = { currentContent = DetailSheetContent.Details },
                     )
                 }

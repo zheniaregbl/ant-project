@@ -5,13 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.back_svg
+import ant_project.feature.tasks.generated.resources.calendar_svg
 import ant_project.feature.tasks.generated.resources.inbox_svg
 import com.nimain.antproject.core.designsystem.components.AntListItem
 import com.nimain.antproject.core.designsystem.components.checkbox.AntCheckbox
@@ -37,7 +37,12 @@ import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
+import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
 import com.nimain.antproject.tasks.components.detailsheet.components.color
+import com.nimain.antproject.tasks.time.formatDueDateLabel
+import com.nimain.antproject.tasks.time.formatDueTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
 
 @Suppress("LongMethod")
@@ -79,28 +84,22 @@ internal fun DetailEditor(
         }
         item {
             Column(modifier = Modifier.fillMaxWidth()) {
-                val dividerModifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal)
-                Divider(modifier = dividerModifier)
+                DetailDivider()
                 ProjectSelector(
                     project = state.taskDetail.project,
                     onClick = { onNavigate(DetailSheetContent.ProjectPicker) },
                     enabled = canEdit,
                 )
-                Divider(modifier = dividerModifier)
+                DetailDivider()
+                DueDateSelector(
+                    dueDate = state.taskDetail.dueDate,
+                    dueTime = state.taskDetail.dueTime,
+                    onClick = { onNavigate(DetailSheetContent.DueDatePicker) },
+                    enabled = canEdit,
+                )
             }
         }
     }
-}
-
-@Composable
-private fun Divider(modifier: Modifier = Modifier) {
-    Spacer(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(color = MaterialTheme.colorScheme.outlineVariant),
-    )
 }
 
 @Composable
@@ -173,6 +172,72 @@ private fun ProjectSelector(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface,
+                )
+                Icon(
+                    modifier =
+                        Modifier
+                            .rotate(180f)
+                            .size(14.dp),
+                    painter = painterResource(Res.drawable.back_svg),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun DueDateSelector(
+    dueDate: LocalDate?,
+    dueTime: LocalTime?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val dateText = formatDueDateLabel(dueDate)
+    val dueText = if (dueDate != null && dueTime != null) "$dateText, ${formatDueTime(dueTime)}" else dateText
+
+    AntListItem(
+        modifier = modifier.fillMaxWidth(),
+        title = "Срок",
+        onClick = onClick,
+        enabled = enabled,
+        horizontalContentPadding = AntTheme.spacing.screenHorizontal,
+        leadingContent = {
+            Icon(
+                modifier = Modifier.size(14.dp),
+                painter = painterResource(Res.drawable.calendar_svg),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        trailingContent = {
+            Row(
+                modifier = Modifier.fillMaxWidth(0.65f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    modifier =
+                        Modifier
+                            .background(
+                                color =
+                                    if (dueDate != null) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        AntTheme.colors.fill
+                                    },
+                                shape = CircleShape,
+                            ).padding(8.dp),
+                    text = dueText,
+                    style = MaterialTheme.typography.labelLarge,
+                    color =
+                        if (dueDate != null) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 )
                 Icon(
                     modifier =

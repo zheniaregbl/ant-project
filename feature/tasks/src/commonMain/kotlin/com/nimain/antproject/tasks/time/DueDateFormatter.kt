@@ -1,7 +1,9 @@
 package com.nimain.antproject.tasks.time
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
 import kotlinx.datetime.number
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
@@ -34,9 +36,17 @@ internal fun formatDueDateLabel(
     today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ): String =
     when {
-        date == null -> ""
-        date.year != today.year -> formatDueDayMonth(date, today)
+        date == null -> "Нет срока"
         else -> formatRelativeDueDate(date, today).ifEmpty { formatDueDayMonth(date, today) }
+    }
+
+internal fun formatDueTime(time: LocalTime): String = time.format(dueTimeFormat)
+
+private val dueTimeFormat =
+    LocalTime.Format {
+        hour()
+        chars(":")
+        minute()
     }
 
 private val monthNames =

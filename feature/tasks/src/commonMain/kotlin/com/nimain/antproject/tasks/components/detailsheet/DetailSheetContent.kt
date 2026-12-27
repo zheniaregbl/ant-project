@@ -4,4 +4,5 @@ internal enum class DetailSheetContent {
     Details,
     ConfirmDeletion,
     ProjectPicker,
+    DueDatePicker,
 }
