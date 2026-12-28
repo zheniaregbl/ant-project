@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.flag_svg
@@ -39,7 +40,7 @@ internal fun PriorityChip(
         enabled = enabled,
         shape = CircleShape,
         border = BorderStroke(1.dp, AntTheme.colors.controlBorder),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = Color.Transparent,
         contentColor = contentColor,
     ) {
         Row(
