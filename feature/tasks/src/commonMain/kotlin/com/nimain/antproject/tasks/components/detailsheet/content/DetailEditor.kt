@@ -32,6 +32,7 @@ import com.nimain.antproject.core.designsystem.components.textfield.AntTextField
 import com.nimain.antproject.core.designsystem.components.textfield.AntTextFieldVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.projects.model.Project
+import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
@@ -39,6 +40,7 @@ import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
 import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
 import com.nimain.antproject.tasks.components.detailsheet.components.PriorityChip
+import com.nimain.antproject.tasks.components.detailsheet.components.SubtasksSection
 import com.nimain.antproject.tasks.components.detailsheet.components.color
 import com.nimain.antproject.tasks.time.formatDueDateLabel
 import com.nimain.antproject.tasks.time.formatDueTime
@@ -57,6 +59,7 @@ internal fun DetailEditor(
     canEdit: Boolean,
     onAction: (DetailAction) -> Unit,
     onNavigate: (DetailSheetContent) -> Unit,
+    onRequestSubtaskDelete: (SubtaskId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -115,6 +118,15 @@ internal fun DetailEditor(
                 )
             }
         }
+        item {
+            SubtasksSection(
+                subtasks = state.taskDetail.subtasks,
+                canEdit = canEdit,
+                onAction = onAction,
+                onRequestDelete = onRequestSubtaskDelete,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
     }
 }
 
@@ -135,6 +147,12 @@ private fun TaskTitleSection(
         verticalAlignment = Alignment.Top,
     ) {
         AntCheckbox(
+            modifier =
+                Modifier.padding(
+                    start = AntTheme.spacing.screenHorizontal,
+                    top = AntTheme.spacing.listItemVertical,
+                    end = AntTheme.spacing.listItemVertical,
+                ),
             isDone = taskDetail.status is TaskStatus.Done,
             color = taskDetail.priority.color(),
             size = AntCheckboxSize.Medium,
