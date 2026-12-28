@@ -22,7 +22,7 @@ import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
 import com.nimain.antproject.tasks.components.detailsheet.components.DetailTopBar
-import com.nimain.antproject.tasks.components.detailsheet.components.TaskActionsMenu
+import com.nimain.antproject.tasks.components.detailsheet.components.actionsmenu.TaskActionsMenu
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -54,8 +54,8 @@ internal fun DetailContent(
             },
             trailingContent = {
                 TaskActionsMenu(
-                    canEdit = canEdit,
-                    onDelete = { onNavigate(DetailSheetContent.ConfirmDeletion) },
+                    enabled = canEdit,
+                    onRequestDelete = { onNavigate(DetailSheetContent.ConfirmDeletion) },
                 )
             },
         )

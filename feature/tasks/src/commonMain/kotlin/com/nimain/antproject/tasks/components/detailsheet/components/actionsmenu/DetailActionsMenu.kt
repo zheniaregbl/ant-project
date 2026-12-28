@@ -1,14 +1,10 @@
-package com.nimain.antproject.tasks.components.detailsheet.components
+package com.nimain.antproject.tasks.components.detailsheet.components.actionsmenu
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,22 +19,25 @@ import com.nimain.antproject.core.designsystem.theme.AntTheme
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-internal fun TaskActionsMenu(
-    canEdit: Boolean,
-    onDelete: () -> Unit,
+internal fun DetailActionsMenu(
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable (dismiss: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val dismiss = { expanded = false }
 
-    Box {
+    Box(modifier = modifier) {
         AntIconButton(
             icon = painterResource(Res.drawable.dots_svg),
-            contentDescription = "Действия задачи",
-            enabled = canEdit,
+            contentDescription = contentDescription,
+            enabled = enabled,
             onClick = { expanded = true },
         )
         DropdownMenu(
-            expanded = expanded && canEdit,
-            onDismissRequest = { expanded = false },
+            expanded = expanded && enabled,
+            onDismissRequest = dismiss,
             modifier = Modifier.widthIn(min = 132.dp),
             shape = MaterialTheme.shapes.small,
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -46,21 +45,7 @@ internal fun TaskActionsMenu(
             shadowElevation = 4.dp,
             border = BorderStroke(1.dp, AntTheme.colors.controlBorder),
         ) {
-            DropdownMenuItem(
-                modifier = Modifier.height(44.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                text = {
-                    Text(
-                        text = "Удалить",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                },
-                onClick = {
-                    expanded = false
-                    onDelete()
-                },
-            )
+            content(dismiss)
         }
     }
 }
