@@ -108,7 +108,7 @@ internal fun DetailEditor(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = AntTheme.spacing.screenHorizontal, vertical = 12.dp),
+                        .padding(horizontal = AntTheme.spacing.screenHorizontal),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PriorityChip(
@@ -120,11 +120,11 @@ internal fun DetailEditor(
         }
         item {
             SubtasksSection(
+                modifier = Modifier.padding(top = 12.dp),
                 subtasks = state.taskDetail.subtasks,
                 canEdit = canEdit,
                 onAction = onAction,
                 onRequestDelete = onRequestSubtaskDelete,
-                modifier = Modifier.padding(top = 12.dp),
             )
         }
     }

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.dots_svg
 import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButton
+import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButtonVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import org.jetbrains.compose.resources.painterResource
 
@@ -23,6 +24,7 @@ internal fun DetailActionsMenu(
     contentDescription: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    buttonVariant: AntIconButtonVariant = AntIconButtonVariant.Neutral,
     content: @Composable (dismiss: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -33,6 +35,7 @@ internal fun DetailActionsMenu(
             icon = painterResource(Res.drawable.dots_svg),
             contentDescription = contentDescription,
             enabled = enabled,
+            variant = buttonVariant,
             onClick = { expanded = true },
         )
         DropdownMenu(

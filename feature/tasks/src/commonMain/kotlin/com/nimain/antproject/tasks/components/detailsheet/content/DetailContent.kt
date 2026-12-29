@@ -18,6 +18,7 @@ import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyIllu
 import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyStateLayout
 import com.nimain.antproject.core.designsystem.components.layout.loading.LoadingStateLayout
 import com.nimain.antproject.core.designsystem.theme.AntTheme
+import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
@@ -35,6 +36,7 @@ internal fun DetailContent(
     canEdit: Boolean,
     onAction: (DetailAction) -> Unit,
     onNavigate: (DetailSheetContent) -> Unit,
+    onRequestSubtaskDelete: (SubtaskId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,6 +74,7 @@ internal fun DetailContent(
                         canEdit = canEdit,
                         onAction = onAction,
                         onNavigate = onNavigate,
+                        onRequestSubtaskDelete = onRequestSubtaskDelete,
                     )
 
                 DetailUiState.Error ->

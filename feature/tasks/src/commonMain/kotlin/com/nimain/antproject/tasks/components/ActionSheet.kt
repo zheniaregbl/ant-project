@@ -91,41 +91,6 @@ internal fun projectActions(
         ),
     )
 
-internal fun subtaskActions(
-    title: String,
-    canEdit: Boolean,
-    onRename: () -> Unit,
-    onDeleteConfirm: () -> Unit,
-): List<SheetAction> {
-    val editable =
-        listOf(
-            SheetAction(
-                id = "rename-subtask",
-                label = "Переименовать",
-                onClick = onRename,
-            ),
-        )
-    val alwaysAvailable =
-        listOf(
-            SheetAction(
-                id = "delete-subtask",
-                label = "Удалить",
-                destructive = true,
-                confirmation =
-                    SheetActionConfirmation(
-                        title = "Удалить подзадачу?",
-                        message = "«$title» будет удалена без возможности восстановления.",
-                    ),
-                onClick = onDeleteConfirm,
-            ),
-        )
-    return if (canEdit) {
-        editable + alwaysAvailable
-    } else {
-        alwaysAvailable
-    }
-}
-
 @Composable
 internal fun ActionsSheet(
     title: String,

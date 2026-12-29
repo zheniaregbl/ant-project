@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,12 +69,18 @@ private fun AntIconButtonVariant.colors(): IconButtonColors =
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             )
+
+        AntIconButtonVariant.Plain ->
+            IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
     }
 
 @Composable
 private fun AntIconButtonVariant.border(): BorderStroke? =
     when (this) {
-        AntIconButtonVariant.Primary -> null
+        AntIconButtonVariant.Primary, AntIconButtonVariant.Plain -> null
         AntIconButtonVariant.Neutral -> BorderStroke(BorderWidth, AntTheme.colors.controlBorder)
     }
 

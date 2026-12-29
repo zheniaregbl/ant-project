@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -22,14 +23,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nimain.antproject.core.designsystem.components.bottomsheet.AntBottomSheet
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.tasks.model.Priority
+import com.nimain.antproject.core.domain.tasks.model.Subtask
+import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.core.navigation.rememberViewModelStoreOwner
+import com.nimain.antproject.tasks.components.ConfirmationContent
+import com.nimain.antproject.tasks.components.SheetActionConfirmation
 import com.nimain.antproject.tasks.components.detailsheet.content.DeleteConfirmationContent
 import com.nimain.antproject.tasks.components.detailsheet.content.DetailContent
 import com.nimain.antproject.tasks.components.detailsheet.content.PriorityPickerContent
@@ -80,14 +86,20 @@ private fun TaskDetailSheetContent(
     modifier: Modifier = Modifier,
 ) {
     var currentContent by rememberSaveable { mutableStateOf(DetailSheetContent.Details) }
+    var deletingSubtaskId by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val detailState = state as? DetailUiState.Content
     val task = detailState?.taskDetail
+    val deletingSubtask = task?.subtasks?.firstOrNull { it.id.value == deletingSubtaskId }
 
     val canEdit = task != null && task.status !is TaskStatus.Done
 
-    LaunchedEffect(canEdit, state == DetailUiState.Error) {
-        if (state == DetailUiState.Error || task?.status is TaskStatus.Done) {
+    val subtaskConfirmationIsObsolete =
+        currentContent == DetailSheetContent.ConfirmSubtaskDeletion && task != null && deletingSubtask == null
+    val hasUnavailableTask = state == DetailUiState.Error || task?.status is TaskStatus.Done
+
+    LaunchedEffect(hasUnavailableTask, subtaskConfirmationIsObsolete, currentContent) {
+        if (hasUnavailableTask || subtaskConfirmationIsObsolete) {
             currentContent = DetailSheetContent.Details
         }
     }
@@ -116,6 +128,10 @@ private fun TaskDetailSheetContent(
                     canEdit = canEdit,
                     onAction = onAction,
                     onNavigate = { destination -> currentContent = destination },
+                    onRequestSubtaskDelete = { id ->
+                        deletingSubtaskId = id.value
+                        currentContent = DetailSheetContent.ConfirmSubtaskDeletion
+                    },
                     onBack = onBack,
                 )
 
@@ -130,45 +146,96 @@ private fun TaskDetailSheetContent(
                     onCancel = { currentContent = DetailSheetContent.Details },
                 )
 
-            DetailSheetContent.ProjectPicker -> {
+            DetailSheetContent.ConfirmSubtaskDeletion ->
+                SubtaskDeleteConfirmation(
+                    subtask = deletingSubtask,
+                    onConfirm = { id ->
+                        if (currentContent == DetailSheetContent.ConfirmSubtaskDeletion) {
+                            currentContent = DetailSheetContent.Details
+                            onAction(DetailAction.SubtaskDeleted(id))
+                        }
+                    },
+                    onCancel = { currentContent = DetailSheetContent.Details },
+                )
+
+            DetailSheetContent.ProjectPicker,
+            DetailSheetContent.DueDatePicker,
+            DetailSheetContent.PriorityPicker,
+            ->
                 detailState?.let { detail ->
-                    ProjectPickerContent(
-                        projects = detail.projects,
-                        selectedProjectId = detail.taskDetail.project?.id,
-                        onProjectSelected = {
-                            onAction(DetailAction.ProjectChanged(it))
-                            currentContent = DetailSheetContent.Details
-                        },
+                    TaskDetailPicker(
+                        content = content,
+                        detail = detail,
+                        onAction = onAction,
                         onBack = { currentContent = DetailSheetContent.Details },
                     )
                 }
-            }
-
-            DetailSheetContent.DueDatePicker -> {
-                task?.let { taskDetail ->
-                    DueDatePickerContent(
-                        dueDate = taskDetail.dueDate,
-                        dueTime = taskDetail.dueTime,
-                        onDueDateChange = { onAction(DetailAction.DueDateChanged(it)) },
-                        onDueTimeChange = { onAction(DetailAction.DueTimeChanged(it)) },
-                        onBack = { currentContent = DetailSheetContent.Details },
-                    )
-                }
-            }
-
-            DetailSheetContent.PriorityPicker -> {
-                task?.let { taskDetail ->
-                    PriorityPickerContent(
-                        selectedPriority = taskDetail.priority,
-                        onPriorityChange = {
-                            onAction(DetailAction.PriorityChanged(it))
-                            currentContent = DetailSheetContent.Details
-                        },
-                        onBack = { currentContent = DetailSheetContent.Details },
-                    )
-                }
-            }
         }
+    }
+}
+
+@Composable
+private fun SubtaskDeleteConfirmation(
+    subtask: Subtask?,
+    onConfirm: (SubtaskId) -> Unit,
+    onCancel: () -> Unit,
+) {
+    if (subtask == null) return
+
+    ConfirmationContent(
+        confirmation =
+            SheetActionConfirmation(
+                title = "Удалить подзадачу?",
+                message = "«${subtask.title}» будет удалена без возможности восстановления.",
+            ),
+        confirmLabel = "Удалить",
+        destructive = true,
+        onConfirm = { onConfirm(subtask.id) },
+        onCancel = onCancel,
+        modifier = Modifier.padding(bottom = 20.dp),
+    )
+}
+
+@Composable
+private fun TaskDetailPicker(
+    content: DetailSheetContent,
+    detail: DetailUiState.Content,
+    onAction: (DetailAction) -> Unit,
+    onBack: () -> Unit,
+) {
+    val task = detail.taskDetail
+    when (content) {
+        DetailSheetContent.ProjectPicker ->
+            ProjectPickerContent(
+                projects = detail.projects,
+                selectedProjectId = task.project?.id,
+                onProjectSelected = {
+                    onAction(DetailAction.ProjectChanged(it))
+                    onBack()
+                },
+                onBack = onBack,
+            )
+
+        DetailSheetContent.DueDatePicker ->
+            DueDatePickerContent(
+                dueDate = task.dueDate,
+                dueTime = task.dueTime,
+                onDueDateChange = { onAction(DetailAction.DueDateChanged(it)) },
+                onDueTimeChange = { onAction(DetailAction.DueTimeChanged(it)) },
+                onBack = onBack,
+            )
+
+        DetailSheetContent.PriorityPicker ->
+            PriorityPickerContent(
+                selectedPriority = task.priority,
+                onPriorityChange = {
+                    onAction(DetailAction.PriorityChanged(it))
+                    onBack()
+                },
+                onBack = onBack,
+            )
+
+        else -> Unit
     }
 }
 
