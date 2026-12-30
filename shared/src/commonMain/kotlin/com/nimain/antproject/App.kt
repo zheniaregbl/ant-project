@@ -34,6 +34,8 @@ import com.nimain.antproject.core.designsystem.theme.LocalThemeController
 import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
+import com.nimain.antproject.tasks.components.addsheet.controller.LocalTaskAddSheetController
+import com.nimain.antproject.tasks.components.addsheet.controller.TaskAddSheetController
 import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
 import com.nimain.antproject.tasks.navigation.summary.Summary
 import com.nimain.antproject.tasks.navigation.summary.SummaryGraph
@@ -61,6 +63,26 @@ val topLevelRoutes =
 fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
     val projectEditorController = remember { ProjectEditorController() }
+    val taskAddSheetController =
+        remember {
+            object : TaskAddSheetController {
+                private var handler: (() -> Unit)? = null
+
+                override fun open() {
+                    handler?.invoke()
+                }
+
+                override fun register(onOpen: () -> Unit): TaskAddSheetController.Registration {
+                    val registeredHandler: () -> Unit = { onOpen() }
+                    handler = registeredHandler
+                    return TaskAddSheetController.Registration {
+                        if (handler === registeredHandler) {
+                            handler = null
+                        }
+                    }
+                }
+            }
+        }
 
     val currentTab = appState.currentTopLevelRoute
 
@@ -111,7 +133,7 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                                 if (destination?.hasRoute<Summary>() == true) {
                                     projectEditorController.open(ProjectEditorMode.Create)
                                 } else {
-                                    appState.openQuickAdd()
+                                    taskAddSheetController.open()
                                 }
                             },
                             tabs = {
@@ -134,6 +156,7 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                 LocalBottomBarPadding provides innerPadding.calculateBottomPadding(),
                 LocalThemeController provides themeController,
                 LocalProjectEditorController provides projectEditorController,
+                LocalTaskAddSheetController provides taskAddSheetController,
             ) {
                 NavHost(
                     navController = appState.navController,
