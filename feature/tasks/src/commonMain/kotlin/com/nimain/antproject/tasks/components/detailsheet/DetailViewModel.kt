@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.screen.detail
+package com.nimain.antproject.tasks.components.detailsheet
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -17,9 +17,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,9 +37,22 @@ internal class DetailViewModel(
     val title = TextFieldState()
     val description = TextFieldState()
     val errorString = MutableStateFlow<String?>(null)
+
+    private var fieldsInitialized = false
+    private val taskDetails =
+        taskRepository
+            .observeTask(taskId)
+            .onEach { task ->
+                if (!fieldsInitialized && task != null) {
+                    title.setTextAndPlaceCursorAtEnd(task.title)
+                    description.setTextAndPlaceCursorAtEnd(task.description.orEmpty())
+                    fieldsInitialized = true
+                }
+            }.shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
+
     val uiState: StateFlow<DetailUiState> =
         combine(
-            taskRepository.observeTask(taskId),
+            taskDetails,
             projectRepository.observeProjects(),
             tagRepository.observeTags(),
         ) { detail, projects, tags ->
@@ -54,10 +69,7 @@ internal class DetailViewModel(
 
     init {
         viewModelScope.launch {
-            val taskDetail = taskRepository.observeTask(taskId).first() ?: return@launch
-
-            title.setTextAndPlaceCursorAtEnd(taskDetail.title)
-            description.setTextAndPlaceCursorAtEnd(taskDetail.description ?: "")
+            taskDetails.filterNotNull().first()
 
             launch {
                 snapshotFlow { title.text }
@@ -69,7 +81,7 @@ internal class DetailViewModel(
                             errorString.update { null }
                         }
                     }.debounce(DEBOUNCE_TIME_MILLIS.milliseconds)
-                    .filter { it.isNotBlank() && it != (uiState.value as? DetailUiState.Content)?.taskDetail?.title }
+                    .filter { it.isNotBlank() && it != taskDetails.replayCache.lastOrNull()?.title }
                     .collect { taskRepository.updateTitle(taskId, it) }
             }
 
@@ -77,7 +89,7 @@ internal class DetailViewModel(
                 snapshotFlow { description.text }
                     .map { chars -> chars.toString().ifBlank { null } }
                     .debounce(DEBOUNCE_TIME_MILLIS.milliseconds)
-                    .filter { it != (uiState.value as? DetailUiState.Content)?.taskDetail?.description }
+                    .filter { it != taskDetails.replayCache.lastOrNull()?.description }
                     .collect { taskRepository.updateDescription(taskId, it) }
             }
         }
@@ -146,12 +158,12 @@ internal class DetailViewModel(
     override fun onCleared() {
         super.onCleared()
 
-        val content = uiState.value as? DetailUiState.Content ?: return
+        val task = taskDetails.replayCache.lastOrNull() ?: return
 
-        val savedTitle = content.taskDetail.title
+        val savedTitle = task.title
         val currentTitle = title.text.toString()
 
-        val savedDescription = content.taskDetail.description
+        val savedDescription = task.description
         val currentDescription = description.text.toString().ifBlank { null }
 
         if (currentTitle.isNotBlank() && currentTitle != savedTitle) {

@@ -8,11 +8,10 @@ import com.nimain.antproject.core.designsystem.components.taskrow.TaskRowSubtask
 import com.nimain.antproject.core.domain.tasks.model.Priority
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
-import com.nimain.antproject.tasks.screen.detail.util.formatDueDateLabel
+import com.nimain.antproject.tasks.time.formatDueDateLabel
+import com.nimain.antproject.tasks.time.formatDueTime
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
@@ -51,7 +50,7 @@ private fun TaskListItem.toRowDue(today: LocalDate): TaskRowDue? {
         } else {
             formatDueDateLabel(date, today)
         }
-    val timeText = dueTime?.format(dueTimeFormat)
+    val timeText = dueTime?.let(::formatDueTime)
     val dueStatus =
         when {
             status != TaskListItemStatus.Active -> TaskRowDueStatus.Upcoming
@@ -65,10 +64,3 @@ private fun TaskListItem.toRowDue(today: LocalDate): TaskRowDue? {
         status = dueStatus,
     )
 }
-
-private val dueTimeFormat =
-    LocalTime.Format {
-        hour()
-        chars(":")
-        minute()
-    }

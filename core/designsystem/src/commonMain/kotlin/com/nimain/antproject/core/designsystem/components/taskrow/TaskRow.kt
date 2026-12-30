@@ -52,6 +52,12 @@ fun TaskRow(
                 ),
     ) {
         AntCheckbox(
+            modifier =
+                Modifier.padding(
+                    start = AntTheme.spacing.screenHorizontal,
+                    top = AntTheme.spacing.listItemVertical,
+                    end = AntTheme.spacing.listItemVertical,
+                ),
             isDone = model.isDone,
             color = model.priority.color(),
             size = AntCheckboxSize.Small,

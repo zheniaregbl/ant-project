@@ -25,7 +25,6 @@ import com.nimain.antproject.core.designsystem.components.AntCaption
 import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButton
 import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyIllustration
 import com.nimain.antproject.core.domain.projects.model.ProjectId
-import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.tasks.components.ActionsSheet
 import com.nimain.antproject.tasks.components.projectActions
 import com.nimain.antproject.tasks.components.tasklist.TaskListContent
@@ -39,7 +38,6 @@ import org.koin.core.parameter.parametersOf
 @Composable
 internal fun ProjectTasksScreen(
     projectId: ProjectId,
-    navigateToDetails: (TaskId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -76,7 +74,6 @@ internal fun ProjectTasksScreen(
             )
         },
         onAction = { viewModel.onAction(ProjectTasksAction.TaskList(it)) },
-        onTaskClick = navigateToDetails,
         modifier = modifier,
     )
 

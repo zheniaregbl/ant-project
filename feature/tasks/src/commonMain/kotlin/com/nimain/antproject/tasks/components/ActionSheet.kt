@@ -47,6 +47,12 @@ internal data class SheetActionConfirmation(
     val message: String,
 )
 
+internal fun taskDeleteConfirmation(title: String): SheetActionConfirmation =
+    SheetActionConfirmation(
+        title = "Удалить задачу?",
+        message = "«$title» будет удалена без возможности восстановления.",
+    )
+
 internal fun taskActions(
     title: String,
     onDeleteConfirm: () -> Unit,
@@ -56,11 +62,7 @@ internal fun taskActions(
             id = "delete-task",
             label = "Удалить",
             destructive = true,
-            confirmation =
-                SheetActionConfirmation(
-                    title = "Удалить задачу?",
-                    message = "«$title» будет удалена без возможности восстановления.",
-                ),
+            confirmation = taskDeleteConfirmation(title),
             onClick = onDeleteConfirm,
         ),
     )
@@ -88,41 +90,6 @@ internal fun projectActions(
             onClick = onDeleteConfirm,
         ),
     )
-
-internal fun subtaskActions(
-    title: String,
-    canEdit: Boolean,
-    onRename: () -> Unit,
-    onDeleteConfirm: () -> Unit,
-): List<SheetAction> {
-    val editable =
-        listOf(
-            SheetAction(
-                id = "rename-subtask",
-                label = "Переименовать",
-                onClick = onRename,
-            ),
-        )
-    val alwaysAvailable =
-        listOf(
-            SheetAction(
-                id = "delete-subtask",
-                label = "Удалить",
-                destructive = true,
-                confirmation =
-                    SheetActionConfirmation(
-                        title = "Удалить подзадачу?",
-                        message = "«$title» будет удалена без возможности восстановления.",
-                    ),
-                onClick = onDeleteConfirm,
-            ),
-        )
-    return if (canEdit) {
-        editable + alwaysAvailable
-    } else {
-        alwaysAvailable
-    }
-}
 
 @Composable
 internal fun ActionsSheet(
@@ -217,7 +184,7 @@ private fun Menu(
 }
 
 @Composable
-private fun ConfirmationContent(
+internal fun ConfirmationContent(
     confirmation: SheetActionConfirmation,
     confirmLabel: String,
     destructive: Boolean,

@@ -26,11 +26,11 @@ import com.nimain.antproject.core.navigation.NavActions
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.quickadd.QuickAddMode
 import com.nimain.antproject.tasks.navigation.summary.ProjectTasks
-import com.nimain.antproject.tasks.navigation.task.TaskDetail
 import com.nimain.antproject.tasks.navigation.task.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import kotlin.reflect.KClass
 
 @Stable
 class AntAppState(
@@ -92,10 +92,7 @@ class AntAppState(
     }
 }
 
-private val hiddenBarRoutes =
-    listOf(
-        TaskDetail::class,
-    )
+private val hiddenBarRoutes = emptyList<KClass<*>>()
 
 @Composable
 fun rememberAntAppState(

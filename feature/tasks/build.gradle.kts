@@ -10,5 +10,6 @@ kotlin {
     sourceSets.commonTest.dependencies {
         implementation(project(":core:domain"))
         implementation(libs.androidx.lifecycle.viewmodel)
+        implementation(libs.compose.foundation)
     }
 }
