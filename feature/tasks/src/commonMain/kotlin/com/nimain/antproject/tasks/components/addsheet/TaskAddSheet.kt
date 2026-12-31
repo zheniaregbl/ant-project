@@ -51,6 +51,16 @@ internal fun TaskAddSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
     ) { dismiss ->
+
+        val status = viewModel.status
+
+        LaunchedEffect(status) {
+            if (status is SubmitStatus.Created && viewModel.status == status) {
+                viewModel.onAction(TaskAddAction.CreatedHandled)
+                dismiss()
+            }
+        }
+
         AnimatedContent(
             modifier =
                 Modifier
@@ -74,7 +84,9 @@ internal fun TaskAddSheet(
                         draft = taskDraft,
                         title = viewModel.title,
                         description = viewModel.description,
+                        canSubmit = viewModel.canSubmit,
                         projects = projects,
+                        onSubmit = { viewModel.onAction(TaskAddAction.Submit) },
                         onNavigate = { destination -> currentContent = destination },
                         onBack = dismiss,
                     )

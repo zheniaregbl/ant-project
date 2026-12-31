@@ -11,7 +11,6 @@ import com.nimain.antproject.core.domain.projects.ProjectRepository
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
-import com.nimain.antproject.tasks.components.quickadd.SubmitStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -62,6 +61,9 @@ internal class TaskAddViewModel(
             is TaskAddAction.PriorityChanged -> _taskDraft.update { it.copy(priority = action.priority) }
             is TaskAddAction.ProjectChanged -> _taskDraft.update { it.copy(projectId = action.projectId) }
             TaskAddAction.Submit -> onSubmit()
+            TaskAddAction.CreatedHandled -> {
+                if (status is SubmitStatus.Created) status = SubmitStatus.Idle
+            }
         }
     }
 

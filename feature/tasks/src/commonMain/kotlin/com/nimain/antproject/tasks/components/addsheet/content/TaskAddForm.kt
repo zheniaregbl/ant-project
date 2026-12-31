@@ -41,7 +41,9 @@ internal fun TaskAddForm(
     draft: TaskDraft,
     title: TextFieldState,
     description: TextFieldState,
+    canSubmit: Boolean,
     projects: List<ProjectListItem>,
+    onSubmit: () -> Unit,
     onNavigate: (AddSheetContent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -60,10 +62,10 @@ internal fun TaskAddForm(
             trailingContent = {
                 AntIconButton(
                     icon = painterResource(Res.drawable.plus_svg),
-                    contentDescription = "Закрыть",
-                    enabled = title.text.isNotBlank(),
+                    contentDescription = "Создать задачу",
+                    enabled = canSubmit,
                     variant = AntIconButtonVariant.Primary,
-                    onClick = {},
+                    onClick = onSubmit,
                 )
             },
         )
@@ -130,7 +132,9 @@ private fun TaskAddFormCatalog() {
             draft = TaskDraft(""),
             title = TextFieldState(),
             description = TextFieldState(),
+            canSubmit = true,
             projects = emptyList(),
+            onSubmit = {},
             onNavigate = {},
             onBack = {},
             modifier =

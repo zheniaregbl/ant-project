@@ -27,4 +27,6 @@ internal sealed class TaskAddAction {
     ) : TaskAddAction()
 
     data object Submit : TaskAddAction()
+
+    data object CreatedHandled : TaskAddAction()
 }
