@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.components.actionsmenu
+package com.nimain.antproject.tasks.components.shared.actionsmenu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

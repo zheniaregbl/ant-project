@@ -38,10 +38,10 @@ import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
 import com.nimain.antproject.tasks.components.detailsheet.components.PriorityChip
 import com.nimain.antproject.tasks.components.detailsheet.components.SubtasksSection
 import com.nimain.antproject.tasks.components.detailsheet.components.color
+import com.nimain.antproject.tasks.components.shared.DetailDivider
 import com.nimain.antproject.tasks.time.formatDueDateLabel
 import com.nimain.antproject.tasks.time.formatDueTime
 import kotlinx.datetime.LocalDate

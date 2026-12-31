@@ -22,8 +22,8 @@ import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButt
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.core.domain.projects.model.ProjectListItem
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailTopBar
+import com.nimain.antproject.tasks.components.shared.DetailDivider
+import com.nimain.antproject.tasks.components.shared.TaskSheetTopBar
 import org.jetbrains.compose.resources.painterResource
 
 @Suppress("LongMethod")
@@ -39,7 +39,7 @@ internal fun ProjectPickerContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        DetailTopBar(
+        TaskSheetTopBar(
             modifier =
                 Modifier
                     .fillMaxWidth()

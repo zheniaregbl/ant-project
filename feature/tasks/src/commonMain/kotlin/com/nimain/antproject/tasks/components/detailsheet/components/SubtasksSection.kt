@@ -37,6 +37,7 @@ import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.tasks.model.Subtask
 import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
+import com.nimain.antproject.tasks.components.shared.DetailDivider
 import org.jetbrains.compose.resources.painterResource
 
 @Suppress("LongMethod")

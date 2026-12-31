@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.components
+package com.nimain.antproject.tasks.components.shared
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider

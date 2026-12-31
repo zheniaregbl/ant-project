@@ -22,7 +22,7 @@ import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.back_svg
 import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButton
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailTopBar
+import com.nimain.antproject.tasks.components.shared.TaskSheetTopBar
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
@@ -42,7 +42,7 @@ internal fun DueDatePickerContent(
         modifier = modifier.fillMaxWidth().padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        DetailTopBar(
+        TaskSheetTopBar(
             modifier =
                 Modifier
                     .fillMaxWidth()
