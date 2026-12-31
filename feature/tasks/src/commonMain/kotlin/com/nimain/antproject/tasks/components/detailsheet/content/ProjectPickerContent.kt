@@ -74,7 +74,7 @@ internal fun ProjectPickerContent(
                         }
                     },
                 )
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
             }
             itemsIndexed(projects) { index, project ->
                 AntListItem(
@@ -94,7 +94,7 @@ internal fun ProjectPickerContent(
                     },
                 )
                 if (index != projects.lastIndex) {
-                    DetailDivider()
+                    DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 }
             }
         }

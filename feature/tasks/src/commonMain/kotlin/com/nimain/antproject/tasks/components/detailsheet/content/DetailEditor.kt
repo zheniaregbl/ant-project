@@ -88,13 +88,13 @@ internal fun DetailEditor(
         }
         item {
             Column(modifier = Modifier.fillMaxWidth()) {
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 ProjectSelector(
                     project = state.taskDetail.project,
                     onClick = { onNavigate(DetailSheetContent.ProjectPicker) },
                     enabled = canEdit,
                 )
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 DueDateSelector(
                     dueDate = state.taskDetail.dueDate,
                     dueTime = state.taskDetail.dueTime,

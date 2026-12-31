@@ -98,7 +98,7 @@ private fun PriorityList(
                 },
             )
             if (index != Priority.entries.lastIndex) {
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
             }
         }
     }

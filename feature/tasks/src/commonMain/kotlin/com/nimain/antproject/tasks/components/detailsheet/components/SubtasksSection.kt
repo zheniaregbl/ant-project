@@ -101,7 +101,7 @@ internal fun SubtasksSection(
                         onRequestDelete = { onRequestDelete(subtask.id) },
                     )
                 }
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
             }
         }
         if (canEdit) {

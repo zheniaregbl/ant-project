@@ -88,13 +88,13 @@ internal fun DueOptionsContent(
                 isSelected = date == it,
                 onClick = { onDateChange(it) },
             )
-            DetailDivider()
+            DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
         }
         CustomDateRow(
             date = customDate,
             onClick = onOpenCalendar,
         )
-        DetailDivider()
+        DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
         DateRow(
             date = null,
             isSelected = date == null,
@@ -106,7 +106,7 @@ internal fun DueOptionsContent(
             exit = fadeOut(tween(120)) + shrinkVertically(tween(280)),
         ) {
             Column {
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 TimeRow(
                     time = time,
                     onTimeChange = onTimeChange,
