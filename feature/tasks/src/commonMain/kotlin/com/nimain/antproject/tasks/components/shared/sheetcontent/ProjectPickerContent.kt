@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.content
+package com.nimain.antproject.tasks.components.shared.sheetcontent
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

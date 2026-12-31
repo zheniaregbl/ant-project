@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.content.duedatepicker
+package com.nimain.antproject.tasks.components.shared.sheetcontent.duedatepicker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

@@ -38,9 +38,9 @@ import com.nimain.antproject.tasks.components.ConfirmationContent
 import com.nimain.antproject.tasks.components.SheetActionConfirmation
 import com.nimain.antproject.tasks.components.detailsheet.content.DeleteConfirmationContent
 import com.nimain.antproject.tasks.components.detailsheet.content.DetailContent
-import com.nimain.antproject.tasks.components.detailsheet.content.PriorityPickerContent
-import com.nimain.antproject.tasks.components.detailsheet.content.ProjectPickerContent
-import com.nimain.antproject.tasks.components.detailsheet.content.duedatepicker.DueDatePickerContent
+import com.nimain.antproject.tasks.components.shared.sheetcontent.PriorityPickerContent
+import com.nimain.antproject.tasks.components.shared.sheetcontent.ProjectPickerContent
+import com.nimain.antproject.tasks.components.shared.sheetcontent.duedatepicker.DueDatePickerContent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.koin.compose.viewmodel.koinViewModel

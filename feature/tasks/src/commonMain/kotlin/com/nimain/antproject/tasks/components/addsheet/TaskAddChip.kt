@@ -25,14 +25,16 @@ internal fun TaskAddChip(
     icon: Painter,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
 ) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier.heightIn(min = 36.dp),
         onClick = onClick,
         shape = CircleShape,
         border = BorderStroke(1.dp, AntTheme.colors.controlBorder),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (selected) colors.primary else colors.onSurfaceVariant,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp),
