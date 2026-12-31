@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nimain.antproject.core.domain.projects.ProjectRepository
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
@@ -17,7 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class TaskAddViewModel(
-    private val repository: TaskRepository,
+    private val taskRepository: TaskRepository,
+    projectRepository: ProjectRepository,
 ) : ViewModel() {
     val title = TextFieldState()
     val description = TextFieldState()
@@ -32,6 +34,8 @@ internal class TaskAddViewModel(
         get() =
             title.text.isNotBlank() &&
                 (status == SubmitStatus.Idle || status == SubmitStatus.Failed)
+
+    val projects = projectRepository.observeProjects()
 
     fun onAction(action: TaskAddAction) {
         when (action) {
@@ -82,7 +86,7 @@ internal class TaskAddViewModel(
             status =
                 when (
                     val result =
-                        repository.createTask(
+                        taskRepository.createTask(
                             draft = _taskDraft.value,
                             projectId = _taskDraft.value.projectId,
                         )
