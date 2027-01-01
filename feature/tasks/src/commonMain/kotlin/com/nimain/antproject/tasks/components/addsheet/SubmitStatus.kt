@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.quickadd
+package com.nimain.antproject.tasks.components.addsheet
 
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 

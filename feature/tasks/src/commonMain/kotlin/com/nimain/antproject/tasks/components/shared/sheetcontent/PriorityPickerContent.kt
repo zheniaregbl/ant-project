@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.content
+package com.nimain.antproject.tasks.components.shared.sheetcontent
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,10 +23,10 @@ import com.nimain.antproject.core.designsystem.components.AntListItem
 import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButton
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.tasks.model.Priority
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailTopBar
-import com.nimain.antproject.tasks.components.detailsheet.components.color
-import com.nimain.antproject.tasks.components.detailsheet.components.text
+import com.nimain.antproject.tasks.components.shared.DetailDivider
+import com.nimain.antproject.tasks.components.shared.TaskSheetTopBar
+import com.nimain.antproject.tasks.components.shared.color
+import com.nimain.antproject.tasks.components.shared.text
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -40,7 +40,7 @@ internal fun PriorityPickerContent(
         modifier = modifier.fillMaxWidth().padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        DetailTopBar(
+        TaskSheetTopBar(
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -98,7 +98,7 @@ private fun PriorityList(
                 },
             )
             if (index != Priority.entries.lastIndex) {
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
             }
         }
     }

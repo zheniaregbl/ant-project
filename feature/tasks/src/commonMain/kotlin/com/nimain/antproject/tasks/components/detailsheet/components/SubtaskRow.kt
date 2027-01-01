@@ -18,8 +18,8 @@ import com.nimain.antproject.core.designsystem.components.checkbox.AntCheckboxSi
 import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButtonVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
 import com.nimain.antproject.core.domain.tasks.model.Subtask
-import com.nimain.antproject.tasks.components.detailsheet.components.actionsmenu.DetailActionMenuItem
-import com.nimain.antproject.tasks.components.detailsheet.components.actionsmenu.DetailActionsMenu
+import com.nimain.antproject.tasks.components.shared.actionsmenu.DetailActionMenuItem
+import com.nimain.antproject.tasks.components.shared.actionsmenu.DetailActionsMenu
 
 @Suppress("LongMethod")
 @Composable

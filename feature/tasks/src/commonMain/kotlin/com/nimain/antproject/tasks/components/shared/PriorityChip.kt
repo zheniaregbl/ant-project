@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.components
+package com.nimain.antproject.tasks.components.shared
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.flag_svg
@@ -40,7 +39,7 @@ internal fun PriorityChip(
         enabled = enabled,
         shape = CircleShape,
         border = BorderStroke(1.dp, AntTheme.colors.controlBorder),
-        color = Color.Transparent,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = contentColor,
     ) {
         Row(

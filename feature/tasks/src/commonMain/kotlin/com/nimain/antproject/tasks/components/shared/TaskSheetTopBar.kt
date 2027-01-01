@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.components
+package com.nimain.antproject.tasks.components.shared
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,7 +11,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun DetailTopBar(
+internal fun TaskSheetTopBar(
     leadingContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,

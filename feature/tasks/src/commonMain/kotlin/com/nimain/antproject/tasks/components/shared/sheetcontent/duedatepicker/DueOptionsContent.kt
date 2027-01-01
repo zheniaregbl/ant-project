@@ -1,4 +1,4 @@
-package com.nimain.antproject.tasks.components.detailsheet.content.duedatepicker
+package com.nimain.antproject.tasks.components.shared.sheetcontent.duedatepicker
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -44,7 +44,7 @@ import com.nimain.antproject.core.designsystem.components.AntListItem
 import com.nimain.antproject.core.designsystem.components.button.AntButton
 import com.nimain.antproject.core.designsystem.components.button.AntButtonVariant
 import com.nimain.antproject.core.designsystem.theme.AntTheme
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
+import com.nimain.antproject.tasks.components.shared.DetailDivider
 import com.nimain.antproject.tasks.time.LocalCurrentDate
 import com.nimain.antproject.tasks.time.formatDueDateLabel
 import com.nimain.antproject.tasks.time.formatDueDayMonth
@@ -88,13 +88,13 @@ internal fun DueOptionsContent(
                 isSelected = date == it,
                 onClick = { onDateChange(it) },
             )
-            DetailDivider()
+            DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
         }
         CustomDateRow(
             date = customDate,
             onClick = onOpenCalendar,
         )
-        DetailDivider()
+        DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
         DateRow(
             date = null,
             isSelected = date == null,
@@ -106,7 +106,7 @@ internal fun DueOptionsContent(
             exit = fadeOut(tween(120)) + shrinkVertically(tween(280)),
         ) {
             Column {
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 TimeRow(
                     time = time,
                     onTimeChange = onTimeChange,

@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import ant_project.feature.tasks.generated.resources.Res
 import ant_project.feature.tasks.generated.resources.moon_svg
 import ant_project.feature.tasks.generated.resources.sun_svg
@@ -53,6 +55,9 @@ import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.tasks.components.ActionsSheet
+import com.nimain.antproject.tasks.components.addsheet.TaskAddDefaults
+import com.nimain.antproject.tasks.components.addsheet.TaskAddSheet
+import com.nimain.antproject.tasks.components.addsheet.controller.LocalTaskAddSheetController
 import com.nimain.antproject.tasks.components.detailsheet.TaskDetailSheet
 import com.nimain.antproject.tasks.components.taskActions
 import com.nimain.antproject.tasks.mapper.toRowModel
@@ -66,6 +71,7 @@ private const val ITEM_FADE_OUT_DURATION_MILLIS = 150
 private val TopListTaskPadding = 14.dp
 private val BottomListTaskPadding = 30.dp
 
+@Suppress("LongMethod")
 @Composable
 internal fun TaskListContent(
     state: TaskListUiState,
@@ -74,9 +80,11 @@ internal fun TaskListContent(
     header: @Composable () -> Unit,
     onAction: (TaskListAction) -> Unit,
     modifier: Modifier = Modifier,
+    taskAddDefaults: TaskAddDefaults = TaskAddDefaults(),
 ) {
     var selectedTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var menuTaskId by rememberSaveable { mutableStateOf<TaskId?>(null) }
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(modifier = modifier) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize()) {
@@ -121,6 +129,25 @@ internal fun TaskListContent(
                 },
             onDismiss = { menuTaskId = null },
         )
+    }
+
+    if (showAddSheet) {
+        TaskAddSheet(
+            defaults = taskAddDefaults,
+            onDismiss = { showAddSheet = false },
+        )
+    }
+
+    val addSheetController = LocalTaskAddSheetController.current
+
+    val onOpen: () -> Unit = { showAddSheet = true }
+    val currentOnOpen by rememberUpdatedState(onOpen)
+
+    LifecycleResumeEffect(addSheetController) {
+        val registration = addSheetController.register { currentOnOpen() }
+        onPauseOrDispose {
+            registration.dispose()
+        }
     }
 }
 

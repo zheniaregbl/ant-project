@@ -26,6 +26,7 @@ import com.nimain.antproject.core.designsystem.components.iconbutton.AntIconButt
 import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyIllustration
 import com.nimain.antproject.core.domain.projects.model.ProjectId
 import com.nimain.antproject.tasks.components.ActionsSheet
+import com.nimain.antproject.tasks.components.addsheet.TaskAddDefaults
 import com.nimain.antproject.tasks.components.projectActions
 import com.nimain.antproject.tasks.components.tasklist.TaskListContent
 import com.nimain.antproject.tasks.components.tasklist.TaskListUiState
@@ -73,6 +74,7 @@ internal fun ProjectTasksScreen(
                 onBack = onBack,
             )
         },
+        taskAddDefaults = TaskAddDefaults(projectId = projectId),
         onAction = { viewModel.onAction(ProjectTasksAction.TaskList(it)) },
         modifier = modifier,
     )

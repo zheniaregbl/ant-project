@@ -38,10 +38,10 @@ import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailDivider
-import com.nimain.antproject.tasks.components.detailsheet.components.PriorityChip
 import com.nimain.antproject.tasks.components.detailsheet.components.SubtasksSection
-import com.nimain.antproject.tasks.components.detailsheet.components.color
+import com.nimain.antproject.tasks.components.shared.DetailDivider
+import com.nimain.antproject.tasks.components.shared.PriorityChip
+import com.nimain.antproject.tasks.components.shared.color
 import com.nimain.antproject.tasks.time.formatDueDateLabel
 import com.nimain.antproject.tasks.time.formatDueTime
 import kotlinx.datetime.LocalDate
@@ -88,13 +88,13 @@ internal fun DetailEditor(
         }
         item {
             Column(modifier = Modifier.fillMaxWidth()) {
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 ProjectSelector(
                     project = state.taskDetail.project,
                     onClick = { onNavigate(DetailSheetContent.ProjectPicker) },
                     enabled = canEdit,
                 )
-                DetailDivider()
+                DetailDivider(modifier = Modifier.padding(horizontal = AntTheme.spacing.screenHorizontal))
                 DueDateSelector(
                     dueDate = state.taskDetail.dueDate,
                     dueTime = state.taskDetail.dueTime,

@@ -5,8 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nimain.antproject.core.designsystem.components.layout.empty.EmptyIllustration
+import com.nimain.antproject.tasks.components.addsheet.TaskAddDefaults
 import com.nimain.antproject.tasks.components.tasklist.DefaultHeaderSection
 import com.nimain.antproject.tasks.components.tasklist.TaskListContent
+import com.nimain.antproject.tasks.time.LocalCurrentDate
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -24,6 +26,7 @@ internal fun TodayScreen(modifier: Modifier = Modifier) {
                 title = "Сегодня",
             )
         },
+        taskAddDefaults = TaskAddDefaults(dueDate = LocalCurrentDate.current),
         onAction = viewModel::onAction,
         modifier = modifier,
     )

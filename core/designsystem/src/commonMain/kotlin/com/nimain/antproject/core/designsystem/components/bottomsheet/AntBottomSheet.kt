@@ -17,9 +17,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nimain.antproject.core.designsystem.theme.AntTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private val DragHandleWidth = 36.dp
@@ -40,6 +43,7 @@ fun AntBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     canDismiss: Boolean = true,
+    onExpanded: () -> Unit = {},
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
     val currentCanDismiss by rememberUpdatedState(canDismiss)
@@ -49,6 +53,7 @@ fun AntBottomSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             confirmValueChange = { it != SheetValue.Hidden || currentCanDismiss },
         )
+
     val scope = rememberCoroutineScope()
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
 
@@ -56,6 +61,15 @@ fun AntBottomSheet(
         scope.launch { sheetState.hide() }.invokeOnCompletion {
             if (currentCanDismiss && !sheetState.isVisible) currentOnDismissRequest()
         }
+    }
+
+    val notifyExpanded by rememberUpdatedState(onExpanded)
+
+    LaunchedEffect(sheetState) {
+        snapshotFlow { sheetState.currentValue }
+            .first { it == SheetValue.Expanded }
+
+        notifyExpanded()
     }
 
     ModalBottomSheet(

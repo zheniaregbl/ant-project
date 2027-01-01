@@ -1,5 +1,6 @@
 package com.nimain.antproject.core.domain.tasks.model
 
+import com.nimain.antproject.core.domain.projects.model.ProjectId
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -9,10 +10,9 @@ data class TaskDraft(
     val priority: Priority = Priority.None,
     val dueDate: LocalDate? = null,
     val dueTime: LocalTime? = null,
+    val projectId: ProjectId? = null,
 ) {
     init {
-        require(title.isNotBlank()) { "Title can not be blank." }
-
         if (description != null) {
             require(description.isNotBlank()) { "Description can not be blank" }
         }

@@ -22,8 +22,8 @@ import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.tasks.components.detailsheet.DetailAction
 import com.nimain.antproject.tasks.components.detailsheet.DetailSheetContent
 import com.nimain.antproject.tasks.components.detailsheet.DetailUiState
-import com.nimain.antproject.tasks.components.detailsheet.components.DetailTopBar
-import com.nimain.antproject.tasks.components.detailsheet.components.actionsmenu.TaskActionsMenu
+import com.nimain.antproject.tasks.components.shared.TaskSheetTopBar
+import com.nimain.antproject.tasks.components.shared.actionsmenu.TaskActionsMenu
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -41,7 +41,7 @@ internal fun DetailContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        DetailTopBar(
+        TaskSheetTopBar(
             modifier =
                 Modifier
                     .fillMaxWidth()
