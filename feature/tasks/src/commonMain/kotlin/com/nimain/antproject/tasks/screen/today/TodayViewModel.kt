@@ -73,7 +73,9 @@ internal class TodayViewModel(
     private fun deleteTask(taskId: TaskId) {
         completedTasksMap.update { it.minus(taskId) }
 
-        taskRepository.removeTask(taskId)
+        viewModelScope.launch {
+            taskRepository.removeTask(taskId)
+        }
     }
 
     private fun completeTask(taskId: TaskId) {

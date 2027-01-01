@@ -100,7 +100,9 @@ internal class DetailViewModel(
             is DetailAction.TaskToggled -> toggleTaskCompletion()
 
             is DetailAction.DeleteTaskConfirmed ->
-                taskRepository.removeTask(taskId)
+                viewModelScope.launch {
+                    taskRepository.removeTask(taskId)
+                }
 
             is DetailAction.PriorityChanged ->
                 taskRepository.updatePriority(taskId, action.priority)

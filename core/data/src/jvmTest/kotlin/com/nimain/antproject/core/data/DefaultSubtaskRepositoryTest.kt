@@ -6,6 +6,7 @@ import com.nimain.antproject.core.database.AppDatabase
 import com.nimain.antproject.core.domain.tasks.model.Subtask
 import com.nimain.antproject.core.domain.tasks.model.SubtaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskId
+import com.nimain.antproject.core.domain.tasks.result.DeleteTaskResult
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -104,8 +105,7 @@ class DefaultSubtaskRepositoryTest {
             addSubtask(taskId, "Подзадача")
             assertEquals(1L, countSubtasks())
 
-            tasks.removeTask(taskId)
-            awaitWrites()
+            assertEquals(DeleteTaskResult.Success, tasks.removeTask(taskId))
 
             assertNull(tasks.observeTask(taskId).first())
             assertEquals(0L, countSubtasks())

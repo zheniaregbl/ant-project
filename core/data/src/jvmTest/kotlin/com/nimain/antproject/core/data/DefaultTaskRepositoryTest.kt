@@ -11,6 +11,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskListItemStatus
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
+import com.nimain.antproject.core.domain.tasks.result.DeleteTaskResult
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -272,8 +273,7 @@ class DefaultTaskRepositoryTest {
     fun removeMissingTaskDoesNothing() =
         runTest {
             val id = TaskId(Uuid.generateV7().toString())
-            tasks.removeTask(id)
-            awaitWrites()
+            assertEquals(DeleteTaskResult.Success, tasks.removeTask(id))
 
             assertNull(tasks.observeTask(id).first())
         }

@@ -9,6 +9,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
+import com.nimain.antproject.core.domain.tasks.result.DeleteTaskResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -24,9 +25,10 @@ internal class FakeTaskRepository(
         taskList.completeTask(id)
     }
 
-    override fun removeTask(id: TaskId) {
+    override suspend fun removeTask(id: TaskId): DeleteTaskResult {
         removedIds += id
         taskList.removeTask(id)
+        return DeleteTaskResult.Success
     }
 
     override fun observeTask(id: TaskId): Flow<TaskDetail?> = unsupportedOperation()
