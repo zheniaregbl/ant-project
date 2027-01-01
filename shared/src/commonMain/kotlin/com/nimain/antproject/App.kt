@@ -36,7 +36,6 @@ import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.addsheet.controller.LocalTaskAddSheetController
 import com.nimain.antproject.tasks.components.addsheet.controller.TaskAddSheetController
-import com.nimain.antproject.tasks.components.quickadd.QuickAddSheet
 import com.nimain.antproject.tasks.navigation.summary.Summary
 import com.nimain.antproject.tasks.navigation.summary.SummaryGraph
 import com.nimain.antproject.tasks.navigation.task.Inbox
@@ -176,14 +175,6 @@ fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
                 mode = mode,
                 onDismiss = projectEditorController::close,
                 onComplete = {},
-            )
-        }
-
-        appState.quickAddMode?.let { mode ->
-            QuickAddSheet(
-                mode = mode,
-                onDismiss = appState::closeQuickAdd,
-                onComplete = { appState.closeQuickAdd() },
             )
         }
     }

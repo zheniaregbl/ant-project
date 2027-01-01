@@ -10,21 +10,29 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nimain.antproject.core.designsystem.components.bottomsheet.AntBottomSheet
 import com.nimain.antproject.core.domain.projects.model.ProjectListItem
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
+import com.nimain.antproject.tasks.components.addsheet.content.LocalTaskAddTitleFocusRequester
 import com.nimain.antproject.tasks.components.addsheet.content.TaskAddForm
 import com.nimain.antproject.tasks.components.shared.sheetcontent.PriorityPickerContent
 import com.nimain.antproject.tasks.components.shared.sheetcontent.ProjectPickerContent
 import com.nimain.antproject.tasks.components.shared.sheetcontent.duedatepicker.DueDatePickerContent
+import kotlinx.coroutines.flow.first
 import org.koin.compose.viewmodel.koinViewModel
 
 @Suppress("LongMethod")
@@ -43,12 +51,31 @@ internal fun TaskAddSheet(
         initialValue = emptyList(),
     )
 
+    val windowInfo = LocalWindowInfo.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    var sheetExpanded by remember { mutableStateOf(false) }
+    val titleFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(sheetExpanded) {
+        if (!sheetExpanded) return@LaunchedEffect
+
+        snapshotFlow { windowInfo.isWindowFocused }.first { it }
+
+        if (currentContent == AddSheetContent.AddForm &&
+            titleFocusRequester.requestFocus()
+        ) {
+            keyboardController?.show()
+        }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.onAction(TaskAddAction.StartDraft(defaults))
     }
 
     AntBottomSheet(
         onDismissRequest = onDismiss,
+        onExpanded = { sheetExpanded = true },
         modifier = modifier,
     ) { dismiss ->
 
@@ -79,17 +106,19 @@ internal fun TaskAddSheet(
         ) { content ->
             when (content) {
                 AddSheetContent.AddForm ->
-                    TaskAddForm(
-                        modifier = Modifier.fillMaxWidth(),
-                        draft = taskDraft,
-                        title = viewModel.title,
-                        description = viewModel.description,
-                        canSubmit = viewModel.canSubmit,
-                        projects = projects,
-                        onSubmit = { viewModel.onAction(TaskAddAction.Submit) },
-                        onNavigate = { destination -> currentContent = destination },
-                        onBack = dismiss,
-                    )
+                    CompositionLocalProvider(LocalTaskAddTitleFocusRequester provides titleFocusRequester) {
+                        TaskAddForm(
+                            modifier = Modifier.fillMaxWidth(),
+                            draft = taskDraft,
+                            title = viewModel.title,
+                            description = viewModel.description,
+                            canSubmit = viewModel.canSubmit,
+                            projects = projects,
+                            onSubmit = { viewModel.onAction(TaskAddAction.Submit) },
+                            onNavigate = { destination -> currentContent = destination },
+                            onBack = dismiss,
+                        )
+                    }
 
                 AddSheetContent.ProjectPicker,
                 AddSheetContent.DueDatePicker,

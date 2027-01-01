@@ -10,8 +10,11 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ant_project.feature.tasks.generated.resources.Res
@@ -48,6 +51,14 @@ internal fun TaskAddForm(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val requester = LocalTaskAddTitleFocusRequester.current
+    val titleModifier =
+        if (requester != null) {
+            Modifier.focusRequester(requester)
+        } else {
+            Modifier
+        }
+
     Column(modifier = modifier.padding(horizontal = AntTheme.spacing.screenHorizontal)) {
         TaskSheetTopBar(
             modifier = Modifier.fillMaxWidth(),
@@ -70,9 +81,7 @@ internal fun TaskAddForm(
             },
         )
         AntTextField(
-            modifier =
-                Modifier
-                    .padding(top = 10.dp),
+            modifier = titleModifier.padding(top = 10.dp),
             state = title,
             placeholder = "Название задачи",
             variant = AntTextFieldVariant.Plain,
@@ -124,6 +133,9 @@ internal fun TaskAddForm(
         }
     }
 }
+
+internal val LocalTaskAddTitleFocusRequester =
+    staticCompositionLocalOf<FocusRequester?> { null }
 
 @Composable
 private fun TaskAddFormCatalog() {
