@@ -20,6 +20,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
+import com.nimain.antproject.core.domain.tasks.result.DeleteTaskResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
@@ -69,9 +70,16 @@ internal class DefaultTaskRepository(
                 }
             }.await()
 
-    override fun removeTask(id: TaskId) {
-        write { taskDao.deleteById(id = id.toUuid()) }
-    }
+    override suspend fun removeTask(id: TaskId): DeleteTaskResult =
+        appScope
+            .async {
+                try {
+                    taskDao.deleteById(id = id.toUuid())
+                    DeleteTaskResult.Success
+                } catch (_: SQLiteException) {
+                    DeleteTaskResult.Failure
+                }
+            }.await()
 
     override fun completeTask(id: TaskId) {
         write {
