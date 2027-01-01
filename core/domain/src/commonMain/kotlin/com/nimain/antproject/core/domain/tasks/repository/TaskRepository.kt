@@ -8,6 +8,7 @@ import com.nimain.antproject.core.domain.tasks.model.TaskDetail
 import com.nimain.antproject.core.domain.tasks.model.TaskDraft
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.result.CreateTaskResult
+import com.nimain.antproject.core.domain.tasks.result.DeleteTaskResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -55,7 +56,7 @@ interface TaskRepository {
      * Запустил и забыл: экран может закрыться сразу после вызова.
      * Если задачи с [id] нет, ничего не делает.
      */
-    fun removeTask(id: TaskId)
+    suspend fun removeTask(id: TaskId): DeleteTaskResult
 
     /**
      * Отмечает задачу выполненной: из активной или пропущенной — в выполненную.

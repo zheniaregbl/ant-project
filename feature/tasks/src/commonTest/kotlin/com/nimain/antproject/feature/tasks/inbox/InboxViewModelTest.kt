@@ -179,6 +179,7 @@ class InboxViewModelTest {
             taskList.emitInbox(listOf(task))
 
             viewModel.onAction(TaskListAction.DeleteTaskConfirmed(task.id))
+            runCurrent()
 
             assertEquals(listOf(task.id), tasks.removedIds)
             assertNull(taskList.findTask(task.id))
