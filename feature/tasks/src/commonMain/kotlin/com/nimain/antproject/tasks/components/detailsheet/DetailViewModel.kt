@@ -10,10 +10,12 @@ import com.nimain.antproject.core.domain.tags.TagRepository
 import com.nimain.antproject.core.domain.tasks.model.TaskId
 import com.nimain.antproject.core.domain.tasks.model.TaskStatus
 import com.nimain.antproject.core.domain.tasks.repository.TaskRepository
+import com.nimain.antproject.core.domain.tasks.result.DeleteTaskResult
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
@@ -67,6 +69,9 @@ internal class DetailViewModel(
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), DetailUiState.Loading)
 
+    private val _taskDeletionState = MutableStateFlow(TaskDeletionState.Idle)
+    val taskDeletionState = _taskDeletionState.asStateFlow()
+
     init {
         viewModelScope.launch {
             taskDetails.filterNotNull().first()
@@ -99,10 +104,7 @@ internal class DetailViewModel(
         when (action) {
             is DetailAction.TaskToggled -> toggleTaskCompletion()
 
-            is DetailAction.DeleteTaskConfirmed ->
-                viewModelScope.launch {
-                    taskRepository.removeTask(taskId)
-                }
+            is DetailAction.DeleteTaskConfirmed -> deleteTask()
 
             is DetailAction.PriorityChanged ->
                 taskRepository.updatePriority(taskId, action.priority)
@@ -154,6 +156,21 @@ internal class DetailViewModel(
         when (state) {
             is TaskStatus.Done -> taskRepository.reopenTask(taskId)
             TaskStatus.Active, TaskStatus.Skipped -> taskRepository.completeTask(taskId)
+        }
+    }
+
+    private fun deleteTask() {
+        if (_taskDeletionState.value == TaskDeletionState.Idle ||
+            _taskDeletionState.value == TaskDeletionState.Failed
+        ) {
+            _taskDeletionState.update { TaskDeletionState.Deleting }
+            viewModelScope.launch {
+                val result = taskRepository.removeTask(taskId)
+                when (result) {
+                    DeleteTaskResult.Failure -> _taskDeletionState.update { TaskDeletionState.Failed }
+                    DeleteTaskResult.Success -> _taskDeletionState.update { TaskDeletionState.Deleted }
+                }
+            }
         }
     }
 

@@ -57,10 +57,18 @@ internal fun TaskDetailSheet(
             viewModelStoreOwner = rememberViewModelStoreOwner(taskId),
             parameters = { parametersOf(taskId) },
         )
+    val taskDeletionState by viewModel.taskDeletionState.collectAsStateWithLifecycle()
+
     AntBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
     ) { dismiss ->
+        LaunchedEffect(taskDeletionState) {
+            if (taskDeletionState == TaskDeletionState.Deleted) {
+                dismiss()
+            }
+        }
+
         val state by viewModel.uiState.collectAsStateWithLifecycle()
         val titleError by viewModel.errorString.collectAsStateWithLifecycle()
         TaskDetailSheetContent(
@@ -68,6 +76,7 @@ internal fun TaskDetailSheet(
             title = viewModel.title,
             description = viewModel.description,
             titleError = titleError,
+            taskDeletionState = taskDeletionState,
             onAction = viewModel::onAction,
             onBack = dismiss,
         )
@@ -81,6 +90,7 @@ private fun TaskDetailSheetContent(
     title: TextFieldState,
     description: TextFieldState,
     titleError: String?,
+    taskDeletionState: TaskDeletionState,
     onAction: (DetailAction) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -94,19 +104,25 @@ private fun TaskDetailSheetContent(
 
     val canEdit = task != null && task.status !is TaskStatus.Done
 
+    val taskDeleting = taskDeletionState.keepsConfirmationVisible
     val subtaskConfirmationIsObsolete =
         currentContent == DetailSheetContent.ConfirmSubtaskDeletion && task != null && deletingSubtask == null
     val hasUnavailableTask = state == DetailUiState.Error || task?.status is TaskStatus.Done
 
-    LaunchedEffect(hasUnavailableTask, subtaskConfirmationIsObsolete, currentContent) {
-        if (hasUnavailableTask || subtaskConfirmationIsObsolete) {
+    LaunchedEffect(hasUnavailableTask, subtaskConfirmationIsObsolete, taskDeleting, currentContent) {
+        if ((hasUnavailableTask || subtaskConfirmationIsObsolete) && !taskDeleting) {
             currentContent = DetailSheetContent.Details
         }
     }
 
     AnimatedContent(
         modifier = modifier.fillMaxWidth(),
-        targetState = if (canEdit) currentContent else DetailSheetContent.Details,
+        targetState =
+            resolveDetailSheetContent(
+                currentContent = currentContent,
+                canEdit = canEdit,
+                taskDeleting = taskDeleting,
+            ),
         transitionSpec = {
             (
                 fadeIn(animationSpec = tween(180)) togetherWith
@@ -138,11 +154,7 @@ private fun TaskDetailSheetContent(
             DetailSheetContent.ConfirmDeletion ->
                 DeleteConfirmationContent(
                     title = title.text.toString().ifBlank { task?.title.orEmpty() },
-                    onConfirm = {
-                        currentContent = DetailSheetContent.Details
-                        onAction(DetailAction.DeleteTaskConfirmed)
-                        onBack()
-                    },
+                    onConfirm = { onAction(DetailAction.DeleteTaskConfirmed) },
                     onCancel = { currentContent = DetailSheetContent.Details },
                 )
 
@@ -239,6 +251,17 @@ private fun TaskDetailPicker(
     }
 }
 
+private fun resolveDetailSheetContent(
+    currentContent: DetailSheetContent,
+    canEdit: Boolean,
+    taskDeleting: Boolean,
+): DetailSheetContent =
+    when {
+        taskDeleting -> DetailSheetContent.ConfirmDeletion
+        canEdit -> currentContent
+        else -> DetailSheetContent.Details
+    }
+
 @Composable
 private fun TaskDetailSheetCatalog() {
     Scaffold(containerColor = MaterialTheme.colorScheme.background) {
@@ -267,6 +290,7 @@ private fun TaskDetailSheetCatalog() {
             title = rememberTextFieldState(initialText = "Задача 1"),
             description = rememberTextFieldState(initialText = ""),
             titleError = null,
+            taskDeletionState = TaskDeletionState.Idle,
             onAction = { },
             onBack = {},
             modifier = Modifier.fillMaxSize(),
