@@ -35,7 +35,6 @@ import com.nimain.antproject.core.designsystem.theme.ThemeController
 import com.nimain.antproject.core.domain.settings.ThemeMode
 import com.nimain.antproject.navigation.TopLevelRoute
 import com.nimain.antproject.tasks.components.addsheet.controller.LocalTaskAddSheetController
-import com.nimain.antproject.tasks.components.addsheet.controller.TaskAddSheetController
 import com.nimain.antproject.tasks.navigation.summary.Summary
 import com.nimain.antproject.tasks.navigation.summary.SummaryGraph
 import com.nimain.antproject.tasks.navigation.task.Inbox
@@ -62,26 +61,7 @@ val topLevelRoutes =
 fun App(onDarkThemeChanged: (Boolean) -> Unit = {}) {
     val appState = rememberAntAppState(topLevelRoutes = topLevelRoutes)
     val projectEditorController = remember { ProjectEditorController() }
-    val taskAddSheetController =
-        remember {
-            object : TaskAddSheetController {
-                private var handler: (() -> Unit)? = null
-
-                override fun open() {
-                    handler?.invoke()
-                }
-
-                override fun register(onOpen: () -> Unit): TaskAddSheetController.Registration {
-                    val registeredHandler: () -> Unit = { onOpen() }
-                    handler = registeredHandler
-                    return TaskAddSheetController.Registration {
-                        if (handler === registeredHandler) {
-                            handler = null
-                        }
-                    }
-                }
-            }
-        }
+    val taskAddSheetController = remember { DefaultTaskAddSheetController() }
 
     val currentTab = appState.currentTopLevelRoute
 
